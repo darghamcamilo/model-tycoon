@@ -141,6 +141,8 @@ export interface EndingTrigger {
 
 export interface EndingVariant {
   when: Condition;
+  /** Overrides the ending's tone, e.g. a softer "mixed" version of a "bad" ending. */
+  tone?: 'good' | 'mixed' | 'bad';
   coverHeadline?: string;
   coverSubhead?: string;
   coverLines?: string[];

@@ -99,6 +99,12 @@ function describeDeltas(d: Deltas): string {
   return parts.join(', ');
 }
 
+/** "1, 2 or 3" for three choices: the keys that pick a choice, written without a dash. */
+function keyList(n: number): string {
+  const keys = Array.from({ length: n }, (_, i) => String(i + 1));
+  return keys.length > 1 ? `${keys.slice(0, -1).join(', ')} or ${keys[keys.length - 1]}` : keys.join('');
+}
+
 // ---------- layout pieces ----------
 function buildDashboard(): HTMLElement {
   const cfg = C().config;
@@ -119,8 +125,8 @@ function buildDashboard(): HTMLElement {
     const card = h(
       'div',
       { class: `meter m-${k}`, attrs: { title: m.description ?? m.label } },
-      h('div', { class: 'meter-top' }, icon(m.icon ?? 'sparkle'), h('span', { class: 'meter-label', text: m.label }), delta),
-      value,
+      h('div', { class: 'meter-top' }, icon(m.icon ?? 'sparkle'), h('span', { class: 'meter-label', text: m.label })),
+      h('div', { class: 'meter-mid' }, value, delta),
       bar,
     );
     meterEls[k] = { card, value, fill: fillEl, bar, delta };
@@ -132,8 +138,8 @@ function buildDashboard(): HTMLElement {
   const users = h(
     'div',
     { class: 'meter users-card' },
-    h('div', { class: 'meter-top' }, icon('users'), h('span', { class: 'meter-label', text: cfg.usersLabel }), uDelta),
-    uValue,
+    h('div', { class: 'meter-top' }, icon('users'), h('span', { class: 'meter-label', text: cfg.usersLabel })),
+    h('div', { class: 'meter-mid' }, uValue, uDelta),
   );
   shown = { meters: { money: 0, trust: 0, society: 0, morale: 0 }, users: 0 };
   return h('section', { class: 'dashboard', attrs: { 'aria-label': 'Dashboard' } }, cards, users);
@@ -391,7 +397,7 @@ function decisionCard(): HTMLElement {
       paras(paragraphs(t(situation)), 'situation'),
       h('h3', { class: 'choices-head', attrs: { id: 'choices-head' }, text: visible.length === 1 ? 'What happens next' : 'What do you do?' }),
       h('div', { class: 'choices', attrs: { role: 'group', 'aria-labelledby': 'choices-head' } }, choiceButtons),
-      h('p', { class: 'hint muted small', text: visible.length > 1 ? `Keyboard: press 1–${visible.length} to pick, Enter to lock in.` : '' }),
+      h('p', { class: 'hint muted small', text: visible.length > 1 ? `Keyboard: press ${keyList(visible.length)} to pick, Enter to lock in.` : '' }),
       h('div', { class: 'actions' }, lockBtn),
     ),
   );

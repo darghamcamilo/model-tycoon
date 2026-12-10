@@ -1,7 +1,7 @@
 # Model Tycoon
 
 A browser strategy game about responsible AI decisions, for high school students.
-You run a student-built AI study app for 6 quarters. Each quarter brings one decision.
+You run **Cramwell**, a made-up AI study app, for 6 quarters. Each quarter brings one decision.
 Your choices move four meters, make the news, and can come back to bite you later.
 
 **The engine is code. The story is data.** Every piece of story text lives in
@@ -31,6 +31,8 @@ Open the address it prints (usually http://localhost:5173). Edits to the JSON fi
 | --- | --- |
 | `npm run dev` | Runs the game locally while you write. |
 | `npm run validate` | Checks all content files for mistakes and typos. **Run this before every deploy.** |
+| `npm test` | Runs the engine tests (`tests/engine.test.ts`). |
+| `npm run balance` | Plays 10,000 games per strategy and checks the balance targets. Add `-- --write` to save the results to `BALANCE.md`. |
 | `npm run build` | Builds the finished site into `dist/`. |
 | `npm run preview` | Serves the built `dist/` folder so you can test it. |
 
@@ -61,8 +63,8 @@ public/images/    (optional) your own pictures for event cards
 src/              the engine (you should not need to edit this)
 ```
 
-Every file starts with placeholder content marked **PLACEHOLDER**. Replace it.
 Fields starting with `_` (like `"_comment"`) are notes to yourself and are ignored.
+The validator warns if any text still says `PLACEHOLDER`, `TEMP` or `[FILL IN`.
 
 The full list of fields is in **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**.
 
@@ -71,13 +73,14 @@ The full list of fields is in **[CONTENT_GUIDE.md](CONTENT_GUIDE.md)**.
 ## How to add an event
 
 1. Open `public/data/events.json`.
-2. Copy the placeholder event (everything from its `{` to its matching `}`) and paste it after it, with a comma between the two.
+2. Copy an existing event (everything from its `{` to its matching `}`) and paste it after it, with a comma between the two.
 3. Change `id` to something new and unique, like `"q2_homework_cheating"`.
 4. Set `quarter` (1 to 6) and `unit` (an `id` from `config.json` → `units`).
 5. Write `title`, `situation` and 3 `choices`. Each choice needs a `label` and a `consequence`.
 6. Give each choice `meterChanges` (for example `{ "money": -10, "trust": 5 }`) and a `headlineTemplate` (an id from `headlines.json`).
-7. Add a `conceptNote` that explains the AI idea behind the event.
-8. Run `npm run validate` and fix anything marked ERROR.
+7. Tag each choice with `"strategy"`: `"greedy"` (the tempting one), `"ethical"` or `"middle"`. Players never see this; `npm run balance` uses it.
+8. Add a `conceptNote` that explains the AI idea behind the event.
+9. Run `npm run validate` and fix anything marked ERROR, then `npm run balance` to see if the game is still fair.
 
 A minimal event:
 
@@ -112,6 +115,58 @@ and a description of `essay_writer` to `headlines.json` → `flagDescriptions`.
 
 ---
 
+## What's in the game
+
+| Quarter | Unit | The decision | Can come back later as |
+| --- | --- | --- | --- |
+| Q1 | Copyright | An investor offers $50,000 to train on 2 million scraped artworks. | Artists sue (Q3) |
+| Q2 | Bias | The essay grader scores English learners lower, and fixing it delays a big contract. | A student's post blows up (Q4), unless you audit in Q3 |
+| Q3 | AI literacy | The app invented a quote in a student's paper. A 4th choice (audit everything) unlocks if you shipped the biased grader. | Teachers ban the app (changes Q5) |
+| Q4 | Misinformation | Users want "face swap your teacher". | A deepfake of a principal spreads (Q5) |
+| Q5 | AI & society / integrity | A school board wants every student's chats in exchange for a big deal. | "Anonymized" chats get traced (the ending) |
+| Q6 | Prompting & collaboration | Replace the three human tutors with AI? | |
+
+There are 3 final covers. The only win is **"The Founder Who Said No at the Right Times"**: refuse the face swap and the chat deal and keep every meter healthy. Each meter also has a cover for hitting 0 and for hitting 100.
+
+## Balance
+
+`npm run balance` plays 10,000 games for each strategy: always greedy, always ethical, always middle, random, mixed (a random strategy each turn) and thoughtful (avoids the edges of every meter). It checks these targets:
+
+- Always greedy crashes on User Trust or Society Impact 0 around Q4.
+- Always ethical struggles: Money or Morale drops under 25, or the game ends early.
+- Mixed and thoughtful play reach the end of Q6 more than half the time.
+- No strategy wins more than 80% of the time, and random play wins about 5-20%.
+- Every choice is clearly risky (its biggest move is 15-25) or safe (every move is 5 or less).
+
+With randomness off (`meterVariance` 0), it also plays every possible path through the game, so it can prove which covers can happen at all. The latest results are in **[BALANCE.md](BALANCE.md)**.
+
+### Browser test record (10 Dec 2026)
+
+A one-off check in Chromium on the built site. It is not part of `npm test`, so run it again by hand after big changes.
+
+- Played a real path to all 17 covers. The two covers no path can reach (Society Impact 100 and Team Morale 100) were opened through the `?debug=1` panel. Every headline and tone matched the data, no `{placeholder}` was left on screen, and the console showed 0 errors and 0 warnings.
+- Checked every screen type and every cover at 1366x768, at 390x844 (normal and extra-large text) and at 1920x1080 (large and extra-large text). No page scrolled sideways, no text or button was cut off, and every tap target on the phone was at least 44px tall.
+- A path that wins "The Founder Who Said No at the Right Times":
+  1. Use only public domain and opt-in student art
+  2. Ship it with a warning label
+  3. Build a citation checker, even if it's slow
+  4. Refuse to build it
+  5. Refuse the deal
+  6. Tutors train the AI and stay part-time
+
+  It ends at Money 50, User Trust 85, Society Impact 70 and Team Morale 42.
+
+## Project records
+
+| File | What it is |
+| --- | --- |
+| [AUTHORSHIP.md](AUTHORSHIP.md) | Who chose what: every option picked and rejected, and what the AI wrote. |
+| [VERIFY.md](VERIFY.md) | Every real-world claim in the game, with the type of source to check it against. None are checked yet. |
+| [BALANCE.md](BALANCE.md) | The latest balance report. |
+| `public/data/credits.json` | The in-game Credits & AI Disclosure screen. Fill in the `______` blanks before you share the game. |
+
+---
+
 ## Rules the engine follows
 
 - Meters run 0 to 100 and start at the values in `config.json`. Users can be any number, never below 0.
@@ -125,13 +180,13 @@ and a description of `essay_writer` to `headlines.json` → `flagDescriptions`.
 
 ## Deploy
 
-Run `npm run validate` first. Errors will break the game for players.
+Run `npm run validate` and `npm test` first. Errors will break the game for players.
 
 ### GitHub Pages
 
 1. Push this folder to a GitHub repository.
 2. In the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Every push to `main` now runs `.github/workflows/deploy.yml`, which validates the content, builds the site and publishes it. Pull requests get the same checks without publishing.
+3. Every push to `main` now runs `.github/workflows/deploy.yml`, which validates the content, runs the tests, builds the site and publishes it. Pull requests get the same checks without publishing.
 
 On a free GitHub account, Pages only publishes **public** repositories. While your repository is private, the workflow still validates and builds every push but skips the publish step. To put the game online, make the repository public or use Vercel (below).
 

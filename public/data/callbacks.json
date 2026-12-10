@@ -1,40 +1,105 @@
 {
-  "_comment": "Delayed consequences. A callback fires `delay` quarters after its trigger first becomes true. PLACEHOLDER content below.",
+  "_comment": "Delayed consequences. A callback is scheduled the moment its trigger first becomes true, lands `delay` quarters later, and is cancelled if the trigger is false by then. Cards with no choices are notices: the player reads them and continues.",
   "callbacks": [
     {
-      "id": "PLACEHOLDER_art_lawsuit",
-      "trigger": { "all": ["scraped_art"], "none": ["art_partnership"] },
+      "id": "cb_artists_sue",
+      "_comment": "Lands in Q3 if you scraped the art in Q1.",
+      "trigger": { "all": ["scraped_art"] },
+      "delay": 2,
+      "unit": "unit1",
+      "icon": "news",
+      "imageAlt": "A newspaper with a lawsuit headline",
+      "title": "The artists are suing",
+      "situation": "Remember the 2 million images from the art-sharing site? A group of artists does. They found their own drawings inside {appName}'s flashcards, some with their signatures still in the corner, and they've filed a lawsuit. Your investor has stopped answering texts. Your lawyer says the case could take years, and the first bill is already on your desk. This one isn't a choice. It's a bill.",
+      "continueLabel": "Pay the lawyers",
+      "consequence": "You hire lawyers, pull the scraped images and rebuild the flashcards from scratch. The legal bills eat the whole $50,000 and then some. Engineers spend weeks deleting art instead of building features. Even if {appName} wins in court someday, artists online have already decided what they think of you.",
+      "meterChanges": { "money": -20, "trust": -5, "society": -5, "morale": -5 },
+      "setFlags": ["artist_lawsuit"],
+      "headlineTemplate": "h_cb_lawsuit",
+      "conceptNote": {
+        "term": "Licensing",
+        "text": "A license is permission to use someone's work, usually with payment and rules about how it can be used. Using work without permission can lead to a lawsuit, and lawsuits cost time and money even for a company that ends up winning."
+      }
+    },
+    {
+      "id": "cb_student_post",
+      "_comment": "Lands in Q4 if you shipped the biased grader in Q2. Cancelled if you chose the audit in Q3.",
+      "trigger": { "all": ["shipped_biased"], "none": ["audited"] },
       "delay": 2,
       "unit": "unit2",
-      "icon": "scale",
-      "imageAlt": "Scales of justice in neon light",
-      "title": "PLACEHOLDER: The artists are suing",
-      "situation": "PLACEHOLDER callback text. It is now Q{quarter}, two quarters after a choice set the flag scraped_art. A group of artists says {appName} used their work without permission.",
+      "icon": "megaphone",
+      "imageAlt": "A megaphone with sound waves",
+      "title": "The post that blew up",
+      "situation": "Remember the essay grader you shipped before fixing it? An English learner just posted two essays side by side. Same ideas, same evidence, same structure. Her version, written in her second language, scored a C. A friend rewrote it in more typical native-speaker phrasing, and it scored an A minus. The post has millions of views, and teachers are asking whether they can trust any {appName} score.",
+      "continueLabel": "Deal with the fallout",
+      "consequence": "Your team works through the weekend on an emergency fix, and you post an apology. It helps a little. But the screenshots keep spreading, the school network that signed your contract asks for a refund, and thousands of students want to know whether their old scores were fair. For a lot of English learners, they weren't.",
+      "meterChanges": { "money": -5, "trust": -20, "society": -10, "morale": -5 },
+      "setFlags": ["bias_post_viral"],
+      "headlineTemplate": "h_cb_post",
+      "conceptNote": {
+        "term": "Accountability",
+        "text": "Accountability means the people who build and sell an AI tool take responsibility for the harm it causes and fix it. A known problem that is left unfixed keeps hurting real people every day the tool is used."
+      }
+    },
+    {
+      "id": "cb_principal_deepfake",
+      "_comment": "Lands in Q5 if face swap went live in Q4, with or without the watermark. The 4th choice only appears if you added the watermark and consent check.",
+      "trigger": { "all": ["face_swap_live"] },
+      "delay": 1,
+      "unit": "unit4",
+      "icon": "warning",
+      "imageAlt": "A warning sign over a video frame",
+      "title": "The principal who never said it",
+      "situation": "A video is spreading of a high school principal mocking her own students by name. She never said a word of it. Someone made it with {appName}'s face swap tool, and a local news site has already traced it back to you. Parents are flooding the school with angry calls, and the principal has stopped going online. Reporters want your answer by tonight.",
       "variants": [
         {
-          "when": { "all": ["scraped_art"], "meters": { "trust": { "max": 30 } } },
-          "situation": "PLACEHOLDER variant: the lawsuit lands while trust is already very low."
+          "when": { "all": ["watermarked"] },
+          "situation": "A video is spreading of a high school principal mocking her own students by name. She never said a word of it. The {appName} logo is missing because someone cropped the corner off, but your team recognizes the tool. Your consent log shows the \"I have permission\" box was ticked by an account made that morning. Parents are flooding the school with angry calls, and a reporter is asking if it's yours."
         }
       ],
       "choices": [
         {
-          "label": "PLACEHOLDER: Settle and pay the artists",
-          "consequence": "PLACEHOLDER: You pay up and remove their art from the training data.",
-          "meterChanges": { "money": -15, "trust": 5, "society": 5 },
-          "clearFlags": ["scraped_art"],
-          "setFlags": ["settled_lawsuit"],
-          "headlineTemplate": "PLACEHOLDER_settled"
+          "id": "deny",
+          "strategy": "greedy",
+          "label": "Deny that {appName} made it",
+          "consequence": "Your statement says there's no proof the video came from {appName}. Within a day, a reporter recreates it with your app in under a minute and posts the result. Now the story isn't just the fake video. It's that {appName} lied about it, and the principal's family says so on the evening news.",
+          "meterChanges": { "money": 0, "trust": -20, "society": -15, "morale": -5 },
+          "setFlags": ["denied_deepfake"],
+          "headlineTemplate": "h_cb_deny"
         },
         {
-          "label": "PLACEHOLDER: Fight it in court",
-          "consequence": "PLACEHOLDER: The case drags on. Your team spends weeks on lawyers instead of code.",
-          "meterChanges": { "money": -5, "trust": -10, "morale": -10 },
-          "headlineTemplate": "PLACEHOLDER_lawsuit"
+          "id": "own_it",
+          "strategy": "ethical",
+          "label": "Own it and shut down face swap",
+          "consequence": "You call the principal to apologize, then post a public statement: {appName} built a tool that made this easy, and you're shutting it down today. You pay a service to request takedowns everywhere the video appears, and the face swap downloads disappear with the feature. It's an expensive week. People notice you didn't make excuses.",
+          "meterChanges": { "money": -20, "trust": 5, "society": 10, "morale": 0, "users": -1000 },
+          "setFlags": ["pulled_face_swap", "owned_deepfake"],
+          "headlineTemplate": "h_cb_own"
+        },
+        {
+          "id": "quiet_pull",
+          "strategy": "middle",
+          "label": "Pull the feature quietly and say nothing",
+          "consequence": "Face swap disappears from {appName} overnight with no announcement. Your team hopes the story moves on, and it mostly does. The video stays up on other sites, though, and the principal never gets an apology. A few users notice the missing feature and post theories about why it vanished.",
+          "meterChanges": { "money": -5, "trust": -5, "society": -5, "morale": 0, "users": -1000 },
+          "setFlags": ["pulled_face_swap"],
+          "headlineTemplate": "h_cb_quiet"
+        },
+        {
+          "id": "trace",
+          "_comment": "Unlocked by the watermark and consent check from Q4.",
+          "strategy": "middle",
+          "requires": { "all": ["watermarked"] },
+          "label": "Trace the video with your consent log",
+          "consequence": "Your consent log leads to the account that made the video. You ban it, share what you found with the school, and ask every site hosting the video to take it down. Most copies are gone within a day. Face swap stays live. Your team admits the safeguards didn't stop anything. They just helped you clean up afterward.",
+          "meterChanges": { "money": -3, "trust": 0, "society": -3, "morale": 0 },
+          "setFlags": ["traced_deepfake"],
+          "headlineTemplate": "h_cb_trace"
         }
       ],
       "conceptNote": {
-        "term": "PLACEHOLDER: Copyright lawsuits",
-        "text": "PLACEHOLDER concept note for the callback, shown in the Decision Recap."
+        "term": "Provenance",
+        "text": "Provenance is a record of where a photo or video came from and whether AI made or changed it. Some tools add invisible watermarks or signed labels to AI-made media, which are harder to remove than a logo in the corner, though not impossible."
       }
     }
   ]

@@ -1,9 +1,9 @@
 {
   "_comment": "Game settings and short UI text. Fields starting with _ are notes and are ignored by the game.",
-  "appName": "[App Name]",
+  "appName": "Cramwell",
   "gameTitle": "Model Tycoon",
   "tagline": "Build an AI study app. Make the calls. Live with the headlines.",
-  "defaultFounderName": "The Founder",
+  "defaultFounderName": "Cramwell's founder",
   "totalQuarters": 6,
   "startingMeters": { "money": 50, "trust": 50, "society": 50, "morale": 50 },
   "startingUsers": 1200,
@@ -14,7 +14,9 @@
     "percentPerTrustPoint": 0.4
   },
   "maxMeterEndsGame": true,
-  "showConceptAfterEachChoice": false,
+  "_meterVariance": "Randomness is off: the same choices always give the same meters. Set 1-10 to add a small random wobble.",
+  "meterVariance": 0,
+  "showConceptAfterEachChoice": true,
   "meters": {
     "money": { "label": "Money", "icon": "coin", "description": "Cash to keep the app running." },
     "trust": { "label": "User Trust", "icon": "heart", "description": "Do students believe in your app?" },
@@ -22,12 +24,12 @@
     "morale": { "label": "Team Morale", "icon": "team", "description": "Does your team want to keep building?" }
   },
   "units": [
-    { "id": "unit1", "name": "PLACEHOLDER Unit 1", "color": "#38e8ff" },
-    { "id": "unit2", "name": "PLACEHOLDER Unit 2", "color": "#b47cff" },
-    { "id": "unit3", "name": "PLACEHOLDER Unit 3", "color": "#ffb547" },
-    { "id": "unit4", "name": "PLACEHOLDER Unit 4", "color": "#4dff9a" },
-    { "id": "unit5", "name": "PLACEHOLDER Unit 5", "color": "#ff6b9a" },
-    { "id": "unit6", "name": "PLACEHOLDER Unit 6", "color": "#7ca8ff" }
+    { "id": "unit1", "name": "Copyright", "color": "#38e8ff" },
+    { "id": "unit2", "name": "Bias", "color": "#b47cff" },
+    { "id": "unit3", "name": "AI literacy", "color": "#ffb547" },
+    { "id": "unit4", "name": "Misinformation", "color": "#4dff9a" },
+    { "id": "unit5", "name": "AI & society / integrity", "color": "#ff6b9a" },
+    { "id": "unit6", "name": "Prompting & collaboration", "color": "#7ca8ff" }
   ],
   "howToPlay": [
     "You run {appName}, a new AI study app, for six quarters.",
@@ -36,12 +38,12 @@
     "Your choices make the news and can come back later. At the end, read your cover story and what each decision teaches about AI."
   ],
   "intro": {
-    "title": "PLACEHOLDER: Launch day",
-    "text": "PLACEHOLDER intro text. You just launched {appName} from your bedroom. {users} students signed up in the first week.\n\nWrite the real intro in config.json → intro."
+    "title": "Launch day",
+    "text": "You just launched {appName}, an AI study app that makes flashcards, gives essay feedback and answers homework questions. {users} students signed up in the first week.\n\nYou have six quarters to turn it into a real company. Each quarter brings one big decision, and nobody will tell you the right answer. Choose carefully: the news remembers, and so do your users."
   },
   "quietQuarter": {
-    "title": "PLACEHOLDER: A quiet quarter",
-    "situation": "Nothing big happens this quarter. (This card appears when events.json has no event for this quarter.)",
+    "title": "A quiet quarter",
+    "situation": "Nothing big happens at {appName} this quarter. Your team fixes bugs, and new students keep signing up.",
     "icon": "clock",
     "imageAlt": "A clock on a dark background"
   }

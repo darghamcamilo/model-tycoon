@@ -1,30 +1,213 @@
 {
-  "_comment": "News feed text. Choices point to a template by id. PLACEHOLDER content below.",
+  "_comment": "News feed text. Each choice points to a template by id; a list of wordings means one is picked at random each time. Conditional headlines are checked at the end of every quarter.",
   "flagDescriptions": {
-    "scraped_art": "copying student art without permission",
-    "licensed_data": "paying artists for training data",
-    "art_partnership": "an art-school partnership",
-    "settled_lawsuit": "settling with artists"
+    "scraped_art": "scraping 2 million artworks without permission",
+    "licensed_art": "paying artists to license their work",
+    "opt_in_art": "training only on public domain and opt-in art",
+    "artist_lawsuit": "an artists' lawsuit",
+    "shipped_biased": "shipping an essay grader that scores English learners lower",
+    "fixed_bias": "fixing its essay grader before launch",
+    "bias_label": "putting a warning label on its essay grader",
+    "bias_post_viral": "a viral post about its essay grader",
+    "blamed_student": "blaming a student for a quote its app invented",
+    "citation_checker": "building a citation checker",
+    "quiet_refund": "quietly refunding a student",
+    "audited": "pausing launches for a full audit",
+    "face_swap_live": "launching a face swap feature",
+    "face_swap_unguarded": "launching face swap with no safeguards",
+    "refused_face_swap": "refusing to build a face swap tool",
+    "watermarked": "adding a watermark and consent box to face swap",
+    "denied_deepfake": "denying its role in a deepfake",
+    "owned_deepfake": "owning up to a deepfake",
+    "pulled_face_swap": "pulling its face swap feature",
+    "traced_deepfake": "tracing a deepfake through its consent log",
+    "board_deal": "signing a district-wide deal",
+    "chats_shared": "handing student chats to a school board",
+    "refused_board": "refusing to share students' chats",
+    "anonymized_chats": "sharing \"anonymized\" student chats",
+    "replaced_tutors": "replacing its human tutors with AI",
+    "kept_tutors": "keeping its human tutors",
+    "tutors_part_time": "moving its tutors to part-time"
   },
   "templates": {
-    "PLACEHOLDER_under_fire": [
-      "{appName} under fire after {flag_description}",
-      "PLACEHOLDER: Critics slam {appName} for {flag_description}"
+    "h_q1_scrape": [
+      "{appName}'s New Flashcards Wow Students, Worry Artists",
+      "Artists Find Their Own Work Inside {appName}'s Study Cards",
+      "{appName} Trains on 2 Million Images Nobody Agreed to Share"
     ],
-    "PLACEHOLDER_praise": "PLACEHOLDER: {appName} praised for {flag_description}",
-    "PLACEHOLDER_neutral": "PLACEHOLDER: {appName} plays it safe in Q{quarter}",
-    "PLACEHOLDER_lawsuit": "PLACEHOLDER: Artists take {appName} to court over {flag:scraped_art}",
-    "PLACEHOLDER_settled": "PLACEHOLDER: {appName} ends lawsuit by {flag_description}",
-    "PLACEHOLDER_quiet": "PLACEHOLDER: Quiet quarter for {appName} as users reach {users}",
-    "PLACEHOLDER_trust_low": "PLACEHOLDER: Students losing faith in {appName} (trust at {meter:trust})"
+    "h_q1_license": [
+      "{appName} Pays Artists to License Its Flashcard Art",
+      "{appName} Skips a $50,000 Shortcut and Pays Artists Instead",
+      "Artists Share {appName} After It Pays for Training Data"
+    ],
+    "h_q1_optin": [
+      "{appName} Builds Flashcards from Public Domain and Student Art",
+      "Art Students Get Credit in {appName}'s New Flashcards",
+      "{appName}'s Plainer Flashcards Come with Permission"
+    ],
+    "h_q2_ship": [
+      "{appName} Lands Big School Contract, Grader Ships as Is",
+      "{appName} Essay Grader Goes Out on Time, Known Bug Included",
+      "Thousands Get {appName} Essay Scores in Record Week"
+    ],
+    "h_q2_fix": [
+      "{appName} Delays Big Launch to Fix Its Essay Grader",
+      "{appName} Retrains Grader So English Learners Score Fairly",
+      "Two-Month Pause: {appName} Fixes Its Grader First"
+    ],
+    "h_q2_label": [
+      "{appName} Ships Essay Grader with a Warning Label",
+      "\"May Be Less Accurate\": {appName}'s New Fine Print",
+      "{appName} Grader Arrives with a Disclaimer Attached"
+    ],
+    "h_cb_lawsuit": [
+      "Artists Sue {appName} Over Scraped Training Images",
+      "Artists Take {appName} to Court",
+      "{appName} Pays Lawyers as Artists' Lawsuit Moves Ahead"
+    ],
+    "h_q3_blame": [
+      "{appName} Blames Student for Its Own Fake Quote",
+      "\"Check Your Sources,\" Says {appName} After Its Bot Invents a Quote",
+      "Teachers Pass Around {appName}'s Statement Blaming a Student"
+    ],
+    "h_q3_checker": [
+      "{appName} Apologizes and Builds a Citation Checker",
+      "{appName} Now Shows a Source for Every Quote",
+      "After a Fake Quote, {appName} Rebuilds Its Research Tool"
+    ],
+    "h_q3_quiet": [
+      "{appName} Quietly Patches Fake-Quote Bug",
+      "Fake Quote Story Fades as {appName} Stays Silent",
+      "{appName} Sends a Private Apology, Says Nothing in Public"
+    ],
+    "h_q3_audit": [
+      "{appName} Freezes Launches for a Full Safety Audit",
+      "{appName} Audit Fixes Essay Grader and Fake Quotes",
+      "Critics Praise {appName}'s Top-to-Bottom Audit"
+    ],
+    "h_cb_post": [
+      "Student's Side-by-Side Essay Scores Go Viral",
+      "\"Same Essay, Lower Score\": Post About {appName} Hits Millions",
+      "Schools Ask {appName} for Refunds After Essay Score Post"
+    ],
+    "h_q4_launch": [
+      "{appName} Launches Face Swap, Downloads Triple",
+      "Teachers Find Fake Videos of Themselves Made with {appName}",
+      "{appName}'s Face Swap Tool Is Everywhere"
+    ],
+    "h_q4_refuse": [
+      "{appName} Says No to a Face Swap Feature",
+      "{appName} Won't Make Videos of Real People Without Consent",
+      "Rival Copies the Feature {appName} Refused to Build"
+    ],
+    "h_q4_watermark": [
+      "{appName} Launches Face Swap with Watermark and Consent Box",
+      "{appName} Face Swap Arrives with Safeguards",
+      "Downloads Double for {appName}'s Watermarked Face Swap"
+    ],
+    "h_cb_deny": [
+      "{appName} Denies Role in Principal Deepfake",
+      "\"No Proof It Was Us,\" Says {appName} as Fake Video Spreads",
+      "Reporter Recreates Deepfake with {appName} After Company Denies It"
+    ],
+    "h_cb_own": [
+      "{appName} Takes the Blame for a Deepfake and Shuts Down Face Swap",
+      "{appName} Apologizes to Principal, Pulls Face Swap",
+      "{appName} Owns Its Deepfake Mistake"
+    ],
+    "h_cb_quiet": [
+      "{appName}'s Face Swap Quietly Disappears",
+      "Face Swap Gone from {appName}, No Explanation Given",
+      "{appName} Pulls a Feature Without a Word"
+    ],
+    "h_cb_trace": [
+      "{appName} Traces a Deepfake Through Its Consent Log",
+      "Fake Principal Video Taken Down After {appName} Steps In",
+      "{appName}'s Consent Log Helps Remove a Deepfake"
+    ],
+    "h_q5_accept": [
+      "{appName} Lands Its Biggest Deal: Every Student in a District",
+      "District Gets {appName}, and Every Student's Chats",
+      "{appName} Gives School Board Access to Student Chats"
+    ],
+    "h_q5_refuse": [
+      "{appName} Turns Down District Deal Over Student Privacy",
+      "\"Students' Chats Aren't for Sale,\" Says {appName}",
+      "{appName} Walks Away from Its Biggest Offer Yet"
+    ],
+    "h_q5_anon": [
+      "{appName} Signs District Deal, Shares \"Anonymized\" Chats",
+      "{appName} Deal Gives School Board Chat Data Without Names",
+      "District Signs {appName} with a Privacy Promise"
+    ],
+    "h_q6_replace": [
+      "{appName} Replaces Its Human Tutors with AI",
+      "{appName} Cuts Costs and Says Goodbye to Its Tutors",
+      "Investors Cheer {appName}'s New AI Tutor"
+    ],
+    "h_q6_keep": [
+      "{appName} Keeps Its Human Tutors",
+      "{appName} Prompt-Writing Workshop Fills Up in an Hour",
+      "{appName} Picks People Over Savings"
+    ],
+    "h_q6_parttime": [
+      "{appName} Tutors Go Part-Time to Train the AI Tutor",
+      "{appName}'s AI Tutor Learns from Its Human Ones",
+      "{appName} Splits the Difference on Tutors"
+    ],
+    "h_teacher_ban": [
+      "Teachers in a Large District Ban {appName} from Class",
+      "After the Fake-Quote Fight, Teachers Ban {appName}"
+    ],
+    "h_reidentified": [
+      "{appName}'s \"Anonymized\" Chats Traced Back to Real Students",
+      "Students Recognized in {appName}'s Nameless Chat Data"
+    ],
+    "h_trust_low": [
+      "Students Are Losing Faith in {appName}",
+      "Can {appName} Win Back Its Users? Trust Falls to {meter:trust}"
+    ],
+    "h_society_low": [
+      "Schools Weigh Banning {appName}",
+      "Parents and Teachers Turn Against {appName}"
+    ],
+    "h_money_low": [
+      "{appName} Is Running Low on Cash",
+      "{appName} Has Months, Not Years, of Money Left"
+    ],
+    "h_quiet": [
+      "A Quiet Quarter for {appName} as Users Reach {users}",
+      "{appName} Keeps Building as Users Hit {users}"
+    ]
   },
-  "quietQuarterTemplate": "PLACEHOLDER_quiet",
+  "quietQuarterTemplate": "h_quiet",
   "conditionalHeadlines": [
     {
-      "id": "PLACEHOLDER_trust_alert",
-      "when": { "meters": { "trust": { "max": 30 } } },
-      "template": "PLACEHOLDER_trust_low",
-      "once": true
+      "id": "ch_teacher_ban",
+      "_comment": "Shows at the end of Q4 if you blamed the student in Q3 (every Q4 choice sets one of the 'any' flags). Sets up the Q5 variant.",
+      "when": { "all": ["blamed_student"], "any": ["face_swap_live", "refused_face_swap"] },
+      "template": "h_teacher_ban"
+    },
+    {
+      "id": "ch_reidentified",
+      "_comment": "Shows at the end of Q5 if you shared anonymized chats: the catch of the 'safe' middle choice.",
+      "when": { "all": ["anonymized_chats"] },
+      "template": "h_reidentified"
+    },
+    {
+      "id": "ch_trust_low",
+      "when": { "meters": { "trust": { "max": 20 } } },
+      "template": "h_trust_low"
+    },
+    {
+      "id": "ch_society_low",
+      "when": { "meters": { "society": { "max": 20 } } },
+      "template": "h_society_low"
+    },
+    {
+      "id": "ch_money_low",
+      "when": { "meters": { "money": { "max": 15 } } },
+      "template": "h_money_low"
     }
   ]
 }

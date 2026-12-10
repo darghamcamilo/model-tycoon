@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - name: Check content files
         run: npm run validate
+      - name: Run engine tests
+        run: npm test
       - run: npm run build
       - name: Keep the built site for the deploy job
         if: ${{ github.event_name != 'pull_request' && !github.event.repository.private }}

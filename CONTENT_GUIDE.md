@@ -45,6 +45,7 @@ Any field whose name starts with `_` is a note to yourself and is ignored.
 | `headlineTemplate` | no | text | Id of a template in `headlines.json` → `templates`. Becomes this choice's news headline. |
 | `requires` | no | Condition | The choice only appears when this is true. Use it to unlock a new option, or to hide one (`{ "none": ["flag"] }`). |
 | `conceptNote` | no | `{ "term", "text" }` | Replaces the event's concept note in the recap when this choice is picked. |
+| `strategy` | recommended | `"greedy"`, `"ethical"` or `"middle"` | Which play style this choice stands for. Players never see it. Only `npm run balance` reads it, to play "always greedy" and so on. Tag the three always-visible choices with one of each. |
 | `id` | no | text | Optional name for your own reference. |
 
 **Swapping a choice:** give choice C `"requires": { "none": ["x"] }` and choice D `"requires": { "all": ["x"] }`. Players see exactly one of them.
@@ -158,7 +159,7 @@ When the quarter arrives, the trigger is checked again. If it is no longer true 
 | `storyTitle` | no | Title of the article (defaults to `coverHeadline`). |
 | `pullQuote` | no | A highlighted quote in the article. |
 | `tone` | no | `"good"`, `"mixed"` or `"bad"`. Sets the cover color. |
-| `variants` | no | Like event variants, with `when` plus any of `coverHeadline`, `coverSubhead`, `coverLines`, `storyTitle`, `body`, `pullQuote`. |
+| `variants` | no | Like event variants, with `when` plus any of `tone`, `coverHeadline`, `coverSubhead`, `coverLines`, `storyTitle`, `body`, `pullQuote`. A variant's `tone` replaces the ending's, so a "bad" ending can have a softer "mixed" version. Add `"_label": "short name"` to a variant to name it in the balance report (the game ignores it). |
 
 Tip: write one early ending for each of the 8 limits (4 meters × 0 and 100), e.g. money 0 = bankrupt, trust 0 = users leave, society 0 = banned by schools, morale 0 = team quits.
 
@@ -178,11 +179,24 @@ Tip: write one early ending for each of the 8 limits (4 meters × 0 and 100), e.
 | `usersLabel` | Name for the users count. |
 | `userGrowth` | `basePercent` and `percentPerTrustPoint`: how users grow each quarter. |
 | `maxMeterEndsGame` | `true`: reaching 100 also ends the game. |
+| `meterVariance` | Randomness. `0` (off): the same choice always moves the meters by exactly the same amount. `2`: each change moves up to 2 points more or less, but never flips from good to bad or drops to 0. Cramwell uses `0`. |
 | `showConceptAfterEachChoice` | `true`: also show the concept note right after each choice, not only in the recap. |
 | `units` | Course units: `{ "id", "name", "color" }`. Color is a hex code like `"#38e8ff"`. |
 | `howToPlay` | List of short paragraphs for the How to Play screen (keep it under 80 words). |
 | `intro` | `title` and `text` shown before Q1. |
 | `quietQuarter` | `title`, `situation`, `icon`, `imageAlt` for quarters that have no event. |
+
+## Writing rules Cramwell follows
+
+Keep to these when you edit, so the game stays consistent:
+
+- **Lengths:** situations 60-90 words, choice labels under 10 words, consequences 40-70 words, concept notes 1-2 sentences.
+- **No hints before choosing.** A label never says what it does to the meters.
+- **Everything is fictional.** No real people, schools, districts or companies. Prefer "a big art-sharing site" to a made-up name, and web-search any name you do invent.
+- **Nobody is the joke.** No headline or ending mocks students, teachers, artists, English learners, tutors or any other group.
+- **No em dashes.** Use a comma, a colon or a new sentence.
+- **Numbers:** greedy and ethical choices are risky (their biggest move is 15-25); middle choices are safe (every move 5 or less). `npm run balance` checks this.
+- **Facts get listed.** Add any real-world claim to [VERIFY.md](VERIFY.md) with the type of source that can check it.
 
 ## credits.json
 

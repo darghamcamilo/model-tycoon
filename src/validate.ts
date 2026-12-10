@@ -25,7 +25,7 @@ const KEYS = {
   condition: ['all', 'any', 'none', 'meters'],
   callback: ['id', 'trigger', 'delay', 'unit', 'title', 'situation', 'icon', 'image', 'imageAlt', 'variants', 'conceptNote', 'choices', 'continueLabel', 'consequence', 'meterChanges', 'setFlags', 'clearFlags', 'headlineTemplate'],
   ending: ['id', 'type', 'isDefault', 'priority', 'triggers', 'conditions', 'tone', 'magazine', 'issue', 'coverHeadline', 'coverSubhead', 'coverLines', 'storyTitle', 'body', 'pullQuote', 'variants'],
-  endingVariant: ['when', 'coverHeadline', 'coverSubhead', 'coverLines', 'storyTitle', 'body', 'pullQuote'],
+  endingVariant: ['when', 'tone', 'coverHeadline', 'coverSubhead', 'coverLines', 'storyTitle', 'body', 'pullQuote'],
   headlines: ['flagDescriptions', 'templates', 'conditionalHeadlines', 'quietQuarterTemplate'],
   conditionalHeadline: ['id', 'when', 'template', 'once'],
   conceptNote: ['term', 'text'],
@@ -225,6 +225,7 @@ export function validateContent(raw: RawContent): Issue[] {
       for (const k of ['title', 'situation', 'coverHeadline', 'coverSubhead', 'storyTitle', 'pullQuote']) if (v[k] !== undefined) checkText(v[k], w, k);
       checkIcon(v.icon, w);
       checkConcept(v.conceptNote, w);
+      if (v.tone !== undefined && !['good', 'mixed', 'bad'].includes(String(v.tone))) warn(w, '"tone" should be "good", "mixed" or "bad".');
     });
   };
 
@@ -284,6 +285,7 @@ export function validateContent(raw: RawContent): Issue[] {
     checkConcept(c.conceptNote, where);
     if (Array.isArray(c.choices) && c.choices.length > 0) {
       c.choices.forEach((ch, j) => checkChoice(ch, `${where} → choices[${j}]`));
+      if (c.choices.filter((ch) => isObj(ch) && ch.requires === undefined).length >= 3) checkStrategyTags(c.choices, where);
       for (const k of ['consequence', 'meterChanges', 'setFlags', 'clearFlags', 'headlineTemplate', 'continueLabel'])
         if (c[k] !== undefined) warn(where, `"${k}" is ignored because this callback has "choices".`);
     } else {

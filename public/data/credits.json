@@ -1,18 +1,33 @@
 {
+  "_comment": "Shown on the Credits & AI Disclosure screen. Fill in every ______ before you share the game. This repo is public, so think before adding full names.",
   "title": "Credits & AI Disclosure",
   "sections": [
     {
-      "heading": "Game design & writing",
+      "heading": "Game design",
       "body": [
-        "PLACEHOLDER: Your name(s), class and school year.",
-        "All events, consequences, headlines and endings were written by PLACEHOLDER."
+        "Student designer: ______",
+        "Class and school year: ______",
+        "Every person, school, company, app and magazine in the story is made up. Cramwell and QUARTERLINE are invented names."
+      ]
+    },
+    {
+      "heading": "Interviews",
+      "body": [
+        "People interviewed for this project, by role only (for example \"a high school art teacher\"): ______"
+      ]
+    },
+    {
+      "heading": "Playtesters",
+      "body": [
+        "Thank you to: ______ (first names or initials only, and only with permission)"
       ]
     },
     {
       "heading": "AI disclosure",
       "body": [
-        "The game engine (the code that runs the meters, screens, saving and news feed) was built with the help of Claude, an AI model made by Anthropic.",
-        "The scenario content was not written by AI. PLACEHOLDER: describe how you used AI, what you checked, and what you changed."
+        "Claude (an AI model made by Anthropic), used through Claude Code: built the game engine, chose every scenario option from the project's option menu after the student asked it to pick all of them, wrote all event, consequence, headline, ending and concept note text, ran the balance simulations and wrote the tests.",
+        "Other AI tools: ______ (name each tool and what it did)",
+        "What the student checked, changed or rewrote: ______"
       ]
     },
     {

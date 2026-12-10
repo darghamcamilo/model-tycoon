@@ -7,11 +7,14 @@
 //
 // Choices are matched to strategies by their "strategy" tag ("greedy", "ethical",
 // "middle"). Untagged choices are guessed from their meterChanges.
+// An ending variant can carry a "_label" (ignored by the game) so this report can
+// tell variants apart.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as E from '../src/engine.ts';
+import { checkCondition } from '../src/conditions.ts';
 import { METER_KEYS, STRATEGY_TAGS } from '../src/types.ts';
-import type { Choice, Content, GameState, MeterKey, Meters, StrategyTag } from '../src/types.ts';
+import type { Choice, Content, Ending, GameState, MeterKey, Meters, StrategyTag } from '../src/types.ts';
 import { DATA_DIR, loadData, toContent } from './lib/load.ts';
 
 // ---------- options ----------
@@ -47,6 +50,11 @@ const content: Content = toContent(loaded);
 if (opt('variance') !== undefined) content.config.meterVariance = Number(opt('variance'));
 const VARIANCE = content.config.meterVariance ?? 0;
 const TOTAL = content.config.totalQuarters;
+const appName = (s: string) =>
+  s
+    .replace(/\{appName\}/g, content.config.appName)
+    .replace(/\{founderName\}/g, content.config.defaultFounderName)
+    .replace(/\{totalQuarters\}/g, String(content.config.totalQuarters));
 
 // ---------- strategies ----------
 type StrategyId = StrategyTag | 'random' | 'mixed' | 'thoughtful';
@@ -59,7 +67,7 @@ const STRATEGIES: { id: StrategyId; label: string; how: string }[] = [
   {
     id: 'thoughtful',
     label: 'Thoughtful',
-    how: 'Picks the visible choice that keeps every meter furthest from 0 and 100. It peeks at the numbers, so it plays better than a real student can.',
+    how: 'Looks at the numbers (which real players cannot see), finds the two choices that keep every meter furthest from 0 and 100, and picks one of those two at random. It plays like a careful person, not a perfect bot.',
   },
 ];
 
@@ -91,18 +99,14 @@ function pick(strategy: StrategyId, choices: Choice[], visible: number[], state:
   if (visible.length === 1) return visible[0];
   if (strategy === 'random') return visible[Math.floor(rand() * visible.length)];
   if (strategy === 'thoughtful') {
-    let best = visible[0];
-    let bestScore = -Infinity;
-    for (const i of visible) {
+    const scored = visible.map((i) => {
       const m = { ...state.meters };
       for (const k of METER_KEYS) m[k] = E.clamp(m[k] + (choices[i].meterChanges?.[k] ?? 0));
-      const s = edgeScore(m);
-      if (s > bestScore) {
-        bestScore = s;
-        best = i;
-      }
-    }
-    return best;
+      return { i, s: edgeScore(m) };
+    });
+    scored.sort((a, b) => b.s - a.s);
+    const top = scored.slice(0, 2);
+    return top[Math.floor(rand() * top.length)].i;
   }
   const tag: StrategyTag = strategy === 'mixed' ? STRATEGY_TAGS[Math.floor(rand() * 3)] : strategy;
   const visibleChoices = visible.map((i) => choices[i]);
@@ -112,12 +116,28 @@ function pick(strategy: StrategyId, choices: Choice[], visible: number[], state:
   return matches[0] ?? visible[0];
 }
 
+// ---------- endings and their variants ----------
+type VariantLabel = string | undefined;
+function variantOf(ending: Ending, state: GameState): { index: number; label: VariantLabel } {
+  const index = (ending.variants ?? []).findIndex((v) => checkCondition(v.when, state.flags, state.meters));
+  if (index < 0) return { index, label: undefined };
+  const label = (ending.variants![index] as { _label?: string })._label ?? `variant ${index + 1}`;
+  return { index, label };
+}
+const endingKey = (id: string, label: VariantLabel) => (label ? `${id} · ${label}` : id);
+function endingName(id: string, label: VariantLabel): string {
+  const e = content.endings.endings.find((x) => x.id === id);
+  if (!e) return id;
+  return `"${appName(e.coverHeadline)}"${label ? ` (${label})` : ''}`;
+}
+
 // ---------- one game ----------
 interface Result {
   early: boolean;
   trigger?: string;
   quarter: number;
   endingId: string;
+  variant: VariantLabel;
   tone?: string;
   final: Meters;
   min: Meters;
@@ -142,13 +162,15 @@ function play(strategy: StrategyId): Result {
     }
   }
   const ending = E.getEnding(s, content);
+  const resolved = ending ? E.resolveEnding(ending, s) : undefined;
   const meterName = (k?: MeterKey) => (k ? content.config.meters[k].label : '');
   return {
     early: !!s.ending?.triggerMeter,
     trigger: s.ending?.triggerMeter ? `${meterName(s.ending.triggerMeter)} ${s.ending.triggerValue}` : undefined,
     quarter: Math.min(s.quarter, TOTAL),
     endingId: s.ending?.id ?? '(none)',
-    tone: ending?.tone,
+    variant: ending ? variantOf(ending, s).label : undefined,
+    tone: resolved?.tone,
     final: { ...s.meters },
     min,
     users: s.users,
@@ -172,7 +194,16 @@ interface Stats {
   crashTrustSociety: number;
 }
 
-const pct = (n: number) => `${Math.round((n / RUNS) * 100)}%`;
+const pct = (n: number) => {
+  const p = (n / RUNS) * 100;
+  if (n > 0 && p < 1) return '<1%';
+  return `${Math.round(p)}%`;
+};
+/** Share of games, with the raw count when it rounds below 1%, so rare endings stay visible. */
+const share = (n: number) => {
+  const p = pct(n);
+  return p === '<1%' ? `<1% (${n} game${n === 1 ? '' : 's'})` : p;
+};
 const results: Stats[] = [];
 for (const strat of STRATEGIES) {
   const st: Stats = {
@@ -196,24 +227,119 @@ for (const strat of STRATEGIES) {
       st.early++;
       st.earlyQuarterSum += res.quarter;
       st.causes.set(res.trigger!, (st.causes.get(res.trigger!) ?? 0) + 1);
-      if (/^(.*) 0$/.test(res.trigger!) && (res.trigger!.startsWith(content.config.meters.trust.label) || res.trigger!.startsWith(content.config.meters.society.label)))
+      const at0 = /^(.*) 0$/.test(res.trigger!);
+      if (at0 && (res.trigger!.startsWith(content.config.meters.trust.label) || res.trigger!.startsWith(content.config.meters.society.label)))
         st.crashTrustSociety++;
     } else st.survived++;
     if (res.early || res.min.money < 25 || res.min.morale < 25) st.struggled++;
     if (!res.early && res.tone === 'good') st.won++;
-    st.outcomes.add(`${res.endingId}|${res.quarter}|${METER_KEYS.map((k) => res.final[k]).join(',')}`);
-    st.endings.set(res.endingId, (st.endings.get(res.endingId) ?? 0) + 1);
+    st.outcomes.add(`${res.endingId}|${res.variant ?? ''}|${res.quarter}|${METER_KEYS.map((k) => res.final[k]).join(',')}`);
+    const key = endingKey(res.endingId, res.variant);
+    st.endings.set(key, (st.endings.get(key) ?? 0) + 1);
     for (const k of METER_KEYS) st.finalSum[k] += res.final[k];
     st.usersSum += res.users;
   }
   results.push(st);
 }
 
+// ---------- move sizes ----------
+// Risky choices move a meter about 15-25. Safe ones move every meter 5 or less.
+interface MoveRow {
+  where: string;
+  label: string;
+  strategy?: string;
+  biggest: number;
+  kind: 'risky' | 'safe' | 'in between' | 'too big';
+}
+const moves: MoveRow[] = [];
+function addMoves(where: string, choices: Choice[]) {
+  for (const c of choices) {
+    const m = c.meterChanges ?? {};
+    const biggest = Math.max(0, ...METER_KEYS.map((k) => Math.abs(m[k] ?? 0)));
+    const kind: MoveRow['kind'] = biggest <= 5 ? 'safe' : biggest < 15 ? 'in between' : biggest <= 25 ? 'risky' : 'too big';
+    moves.push({ where, label: appName(c.label), strategy: c.strategy, biggest, kind });
+  }
+}
+for (const ev of content.events) addMoves(`Q${ev.quarter} ${appName(ev.title)}`, ev.choices);
+for (const cb of content.callbacks) addMoves(`Callback: ${appName(cb.title)}`, E.callbackChoices(cb));
+const oddMoves = moves.filter((m) => m.kind === 'in between' || m.kind === 'too big');
+
+// ---------- every possible game ----------
+// With meterVariance 0 the game is deterministic, so every path through it can be played.
+// This proves which endings are possible and how high or low each meter can ever go.
+interface PathStats {
+  paths: number;
+  endings: Map<string, number>;
+  peak: Meters;
+  low: Meters;
+}
+function everyGame(): PathStats | undefined {
+  if (VARIANCE !== 0) return undefined;
+  const st: PathStats = {
+    paths: 0,
+    endings: new Map(),
+    peak: { money: 0, trust: 0, society: 0, morale: 0 },
+    low: { money: 100, trust: 100, society: 100, morale: 100 },
+  };
+  const walk = (s: GameState): void => {
+    for (let i = 0; i < 500; i++) {
+      if (s.phase === 'quarterStart') E.nextCard(s, content);
+      else if (s.phase === 'consequence') E.continueGame(s, content);
+      else if (s.phase === 'card' && s.card?.kind === 'quiet') E.acknowledgeQuiet(s, content);
+      else break;
+    }
+    for (const k of METER_KEYS) {
+      st.peak[k] = Math.max(st.peak[k], s.meters[k]);
+      st.low[k] = Math.min(st.low[k], s.meters[k]);
+    }
+    if (s.phase === 'ended' || !s.card) {
+      st.paths++;
+      const ending = E.getEnding(s, content);
+      const key = endingKey(s.ending?.id ?? '(none)', ending ? variantOf(ending, s).label : undefined);
+      st.endings.set(key, (st.endings.get(key) ?? 0) + 1);
+      return;
+    }
+    const choices = E.cardChoices(s.card, content);
+    for (const i of E.visibleChoiceIndices(choices, s)) {
+      const next = structuredClone(s);
+      E.choose(next, content, i);
+      walk(next);
+    }
+  };
+  walk(E.newGame(content, ''));
+  return st;
+}
+const every = everyGame();
+/** Why an ending can never happen, when the meter it needs can't get there. */
+function impossibleWhy(id: string): string {
+  const e = content.endings.endings.find((x) => x.id === id);
+  const t = e?.triggers?.[0];
+  if (!every || !t) return '';
+  const label = content.config.meters[t.meter].label;
+  if (t.at === 100 && every.peak[t.meter] < 100) return ` (impossible: the highest ${label} any path reaches is ${every.peak[t.meter]})`;
+  if (t.at === 0 && every.low[t.meter] > 0) return ` (impossible: the lowest ${label} any path reaches is ${every.low[t.meter]})`;
+  return '';
+}
+
+// ---------- ending coverage ----------
+const allEndingKeys: { key: string; name: string; type: string }[] = [];
+for (const e of content.endings.endings) {
+  allEndingKeys.push({ key: endingKey(e.id, undefined), name: endingName(e.id, undefined), type: e.type });
+  (e.variants ?? []).forEach((v, i) => {
+    const label = (v as { _label?: string })._label ?? `variant ${i + 1}`;
+    allEndingKeys.push({ key: endingKey(e.id, label), name: endingName(e.id, label), type: e.type });
+  });
+}
+const seenIn = (key: string) => results.filter((r) => (r.endings.get(key) ?? 0) > 0);
+const randomStats = results.find((r) => r.id === 'random')!;
+const neverInRandom = allEndingKeys.filter((e) => !(randomStats.endings.get(e.key) ?? 0));
+
 // ---------- targets ----------
 const get = (id: StrategyId) => results.find((r) => r.id === id)!;
 const g = get('greedy');
 const gAvgQ = g.early ? g.earlyQuarterSum / g.early : NaN;
-const hasGoodEnding = content.endings.endings.some((e) => e.tone === 'good');
+const hasGoodEnding = content.endings.endings.some((e) => e.tone === 'good' || (e.variants ?? []).some((v) => v.tone === 'good'));
+const randomWin = get('random').won / RUNS;
 const targets: { name: string; pass: boolean; detail: string }[] = [
   {
     name: 'Always-greedy crashes (Trust or Society hits 0) by around Q4',
@@ -242,6 +368,18 @@ const targets: { name: string; pass: boolean; detail: string }[] = [
       ? results.map((r) => `${r.label} ${pct(r.won)}`).join(', ')
       : 'cannot be measured: no ending has "tone": "good"',
   },
+  {
+    name: 'Winning takes judgment: random play wins about 5-20% of the time',
+    pass: hasGoodEnding && randomWin >= 0.05 && randomWin <= 0.2,
+    detail: `random play wins ${pct(get('random').won)}`,
+  },
+  {
+    name: 'Every choice is clearly risky (biggest move 15-25) or safe (every move 5 or less)',
+    pass: oddMoves.length === 0,
+    detail: oddMoves.length
+      ? oddMoves.map((m) => `${m.where} → "${m.label}" moves ${m.biggest}`).join('; ')
+      : `${moves.filter((m) => m.kind === 'risky').length} risky, ${moves.filter((m) => m.kind === 'safe').length} safe`,
+  },
 ];
 
 // ---------- report ----------
@@ -249,8 +387,14 @@ const topCause = (st: Stats) => {
   const [name, n] = [...st.causes.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
   return n ? `${name} (${pct(n)})` : '-';
 };
+const topEnding = (st: Stats) => {
+  const [key, n] = [...st.endings.entries()].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+  if (!n) return '-';
+  const [id, label] = key.split(' · ');
+  return `${endingName(id, label)} ${pct(n)}`;
+};
 const avg = (st: Stats, k: MeterKey) => Math.round(st.finalSum[k] / RUNS);
-const header = ['Strategy', 'Survived all 6', 'Ended early', 'Most common early end', 'Avg crash quarter', 'Struggled*', 'Won**', 'Avg final Money / Trust / Society / Morale', 'Distinct outcomes'];
+const header = ['Strategy', 'Survived all 6', 'Ended early', 'Most common early end', 'Avg crash quarter', 'Struggled*', 'Won**', 'Most common ending', 'Avg final Money / Trust / Society / Morale', 'Distinct outcomes'];
 const rows = results.map((st) => [
   st.label,
   pct(st.survived),
@@ -259,6 +403,7 @@ const rows = results.map((st) => [
   st.early ? `Q${(st.earlyQuarterSum / st.early).toFixed(1)}` : '-',
   pct(st.struggled),
   hasGoodEnding ? pct(st.won) : 'n/a',
+  topEnding(st),
   METER_KEYS.map((k) => avg(st, k)).join(' / '),
   String(st.outcomes.size),
 ]);
@@ -280,20 +425,59 @@ md.push(
   '\\* Struggled: the game ended early, or Money or Morale dropped below 25 at some point.  ',
   '\\*\\* Won: survived all quarters and got an ending with `"tone": "good"`.',
   '',
+);
+if (VARIANCE === 0)
+  md.push(
+    '**Randomness is off** (`meterVariance` 0), so the same choices always give the same result. Always-greedy, always-ethical and always-middle play the identical game in every run: their rows read 100% or 0%, and "Distinct outcomes" is 1. Only random, mixed and thoughtful play vary, because those players choose at random.',
+    '',
+  );
+md.push(
   '## Targets',
   '',
   ...targets.map((t) => `- ${t.pass ? '✅ PASS' : '❌ FAIL'} **${t.name}**: ${t.detail}`),
+  '',
+  '## How often each ending shows up',
+  '',
+  'Counts are out of each strategy\'s games. An ending that never appears in random play can still be seen with the debug panel (`#debug`).',
+  '',
+  `| Ending | Type | ${results.map((r) => r.label).join(' | ')}${every ? ' | Possible paths |' : ' |'}`,
+  `| --- | --- | ${results.map(() => '---').join(' | ')}${every ? ' | --- |' : ' |'}`,
+  ...allEndingKeys.map(
+    (e) =>
+      `| ${e.name}${randomStats.endings.get(e.key) ? '' : ' ⚠'} | ${e.type} | ${results.map((r) => (r.endings.get(e.key) ? share(r.endings.get(e.key)!) : '0')).join(' | ')}${every ? ` | ${(every.endings.get(e.key) ?? 0).toLocaleString('en-US')} |` : ' |'}`,
+  ),
+  '',
+);
+if (every)
+  md.push(
+    '## Every possible game',
+    '',
+    `Randomness is off, so the script also played every possible path through the game: ${every.paths.toLocaleString('en-US')} of them. "Possible paths" above counts how many lead to each ending. An ending with 0 paths can only be seen with the debug panel.`,
+    '',
+    '| Meter | Lowest any path reaches | Highest any path reaches |',
+    '| --- | --- | --- |',
+    ...METER_KEYS.map((k) => `| ${content.config.meters[k].label} | ${every.low[k]} | ${every.peak[k]} |`),
+    '',
+  );
+if (neverInRandom.length)
+  md.push(
+    `⚠ ${neverInRandom.length} ending(s) never appeared in ${RUNS.toLocaleString('en-US')} random games: ${neverInRandom.map((e) => `${e.name}${impossibleWhy(e.key.split(' · ')[0])}`).join(', ')}.`,
+    '',
+  );
+md.push(
+  '## Move sizes',
+  '',
+  'Risky choices move a meter about 15-25. Safe choices move every meter 5 or less.',
+  '',
+  '| Card | Choice | Tag | Biggest move | Kind |',
+  '| --- | --- | --- | --- | --- |',
+  ...moves.map((m) => `| ${m.where} | ${m.label} | ${m.strategy ?? '-'} | ${m.biggest} | ${m.kind} |`),
   '',
   '## Strategies',
   '',
   ...STRATEGIES.map((s) => `- **${s.label}**: ${s.how}`),
   '',
 );
-if (VARIANCE === 0)
-  md.push(
-    'With `meterVariance` at 0 the game has no randomness, so the always-greedy, always-ethical, always-middle and thoughtful strategies play the same game every time (see "Distinct outcomes"). Only random and mixed play vary.',
-    '',
-  );
 if (guessedChoices.size) md.push(`⚠ ${guessedChoices.size} choice(s) have no "strategy" tag, so their strategy was guessed from their numbers.`, '');
 
 // console output
@@ -305,11 +489,17 @@ console.log(widths.map((w) => '-'.repeat(w)).join('  '));
 for (const r of rows) console.log(line(r));
 console.log('\nTargets:');
 for (const t of targets) console.log(`  ${t.pass ? 'PASS' : 'FAIL'}  ${t.name}\n        ${t.detail}`);
-if (guessedChoices.size) console.log(`\n⚠ ${guessedChoices.size} choice(s) have no "strategy" tag; guessed from their numbers.`);
-for (const st of results) {
-  const ends = [...st.endings.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => `${id} ${pct(n)}`).join(', ');
-  console.log(`  ${st.label.padEnd(15)} endings: ${ends}`);
+console.log('\nEndings (share of games per strategy):');
+for (const e of allEndingKeys) {
+  const where = seenIn(e.key).map((r) => `${r.label} ${share(r.endings.get(e.key)!)}`).join(', ');
+  const paths = every ? ` [${(every.endings.get(e.key) ?? 0).toLocaleString('en-US')} possible paths]` : '';
+  console.log(`  ${randomStats.endings.get(e.key) ? ' ' : '⚠'} ${e.name}: ${where || 'never'}${paths}${where ? '' : impossibleWhy(e.key.split(' · ')[0])}`);
 }
+if (every) {
+  console.log(`\nEvery possible game: ${every.paths.toLocaleString('en-US')} paths.`);
+  for (const k of METER_KEYS) console.log(`  ${content.config.meters[k].label}: lowest ${every.low[k]}, highest ${every.peak[k]}`);
+}
+if (guessedChoices.size) console.log(`\n⚠ ${guessedChoices.size} choice(s) have no "strategy" tag; guessed from their numbers.`);
 if (WRITE) {
   const path = join(DATA_DIR, '..', '..', 'BALANCE.md');
   writeFileSync(path, md.join('\n'));
