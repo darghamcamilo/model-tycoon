@@ -1,0 +1,33 @@
+{
+  "title": "Credits & AI Disclosure",
+  "sections": [
+    {
+      "heading": "Game design & writing",
+      "body": [
+        "PLACEHOLDER: Your name(s), class and school year.",
+        "All events, consequences, headlines and endings were written by PLACEHOLDER."
+      ]
+    },
+    {
+      "heading": "AI disclosure",
+      "body": [
+        "The game engine (the code that runs the meters, screens, saving and news feed) was built with the help of Claude, an AI model made by Anthropic.",
+        "The scenario content was not written by AI. PLACEHOLDER: describe how you used AI, what you checked, and what you changed."
+      ]
+    },
+    {
+      "heading": "Privacy",
+      "body": [
+        "This game has no accounts, no analytics, no ads and no cookies. It does not send anything over the internet.",
+        "Your progress and settings are saved only in this browser on this device. Starting a new game or clearing browser data deletes them."
+      ]
+    },
+    {
+      "heading": "Art & tools",
+      "body": [
+        "All graphics are simple shapes and icons drawn in code for this project. No copyrighted images are used.",
+        "Built with Vite and TypeScript."
+      ]
+    }
+  ]
+}

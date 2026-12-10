@@ -1,0 +1,56 @@
+{
+  "_comment": "Endings are magazine cover stories. 'early' endings happen when a meter hits 0 or 100; 'final' endings after the last quarter. PLACEHOLDER content below.",
+  "magazine": "PLACEHOLDER WIRED TEENS",
+  "endings": [
+    {
+      "id": "PLACEHOLDER_early_default",
+      "type": "early",
+      "isDefault": true,
+      "priority": 0,
+      "triggers": [{ "meter": "money", "at": 0 }],
+      "tone": "bad",
+      "issue": "Special Issue · Q{quarter}",
+      "coverHeadline": "PLACEHOLDER: {appName} Shuts Down",
+      "coverSubhead": "PLACEHOLDER: {triggerMeter} hit {triggerValue}. This default early ending is used for every meter until you write specific ones.",
+      "coverLines": ["PLACEHOLDER cover line 1", "PLACEHOLDER: {users} users left behind"],
+      "storyTitle": "PLACEHOLDER: How it all ended",
+      "body": [
+        "PLACEHOLDER paragraph. In Q{quarter}, {founderName} watched {triggerMeter} reach {triggerValue}.",
+        "PLACEHOLDER paragraph two. Write one early ending per meter (and per 0 / 100) with matching triggers."
+      ],
+      "pullQuote": "PLACEHOLDER: \"I thought we had more time.\"",
+      "variants": [
+        {
+          "when": { "all": ["scraped_art"] },
+          "coverLines": ["PLACEHOLDER variant: the art scandal haunted them", "PLACEHOLDER: {users} users left behind"]
+        }
+      ]
+    },
+    {
+      "id": "PLACEHOLDER_final_default",
+      "type": "final",
+      "isDefault": true,
+      "priority": 5,
+      "conditions": { "all": ["licensed_data"], "meters": { "trust": { "min": 50 } } },
+      "tone": "good",
+      "magazine": "PLACEHOLDER TEEN FOUNDERS WEEKLY",
+      "issue": "Year-End Issue",
+      "coverHeadline": "PLACEHOLDER: {founderName} Made It Through Q{totalQuarters}",
+      "coverSubhead": "PLACEHOLDER subhead: {appName} ends the year with {users} users.",
+      "coverLines": ["PLACEHOLDER: Trust at {meter:trust}", "PLACEHOLDER: Money at {meter:money}", "PLACEHOLDER: Morale at {meter:morale}"],
+      "storyTitle": "PLACEHOLDER: The year {appName} grew up",
+      "body": [
+        "PLACEHOLDER paragraph. This final ending is the default, so it is used whenever no other final ending's conditions match.",
+        "PLACEHOLDER paragraph two. Write more final endings with conditions (meters and flags) and higher priority."
+      ],
+      "pullQuote": "PLACEHOLDER: \"Every choice was a trade-off.\"",
+      "variants": [
+        {
+          "when": { "all": ["scraped_art"] },
+          "coverHeadline": "PLACEHOLDER variant: {appName} Survives, But at What Cost?",
+          "body": ["PLACEHOLDER variant paragraph: shown because you set the flag scraped_art and never cleared it."]
+        }
+      ]
+    }
+  ]
+}

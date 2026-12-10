@@ -1,0 +1,30 @@
+{
+  "_comment": "News feed text. Choices point to a template by id. PLACEHOLDER content below.",
+  "flagDescriptions": {
+    "scraped_art": "copying student art without permission",
+    "licensed_data": "paying artists for training data",
+    "art_partnership": "an art-school partnership",
+    "settled_lawsuit": "settling with artists"
+  },
+  "templates": {
+    "PLACEHOLDER_under_fire": [
+      "{appName} under fire after {flag_description}",
+      "PLACEHOLDER: Critics slam {appName} for {flag_description}"
+    ],
+    "PLACEHOLDER_praise": "PLACEHOLDER: {appName} praised for {flag_description}",
+    "PLACEHOLDER_neutral": "PLACEHOLDER: {appName} plays it safe in Q{quarter}",
+    "PLACEHOLDER_lawsuit": "PLACEHOLDER: Artists take {appName} to court over {flag:scraped_art}",
+    "PLACEHOLDER_settled": "PLACEHOLDER: {appName} ends lawsuit by {flag_description}",
+    "PLACEHOLDER_quiet": "PLACEHOLDER: Quiet quarter for {appName} as users reach {users}",
+    "PLACEHOLDER_trust_low": "PLACEHOLDER: Students losing faith in {appName} (trust at {meter:trust})"
+  },
+  "quietQuarterTemplate": "PLACEHOLDER_quiet",
+  "conditionalHeadlines": [
+    {
+      "id": "PLACEHOLDER_trust_alert",
+      "when": { "meters": { "trust": { "max": 30 } } },
+      "template": "PLACEHOLDER_trust_low",
+      "once": true
+    }
+  ]
+}

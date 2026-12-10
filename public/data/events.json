@@ -1,0 +1,67 @@
+{
+  "_comment": "One event per quarter. See CONTENT_GUIDE.md for every field. Everything below is PLACEHOLDER text that shows each feature of the format.",
+  "events": [
+    {
+      "id": "PLACEHOLDER_q1_training_data",
+      "quarter": 1,
+      "unit": "unit1",
+      "priority": 0,
+      "requires": { "meters": { "money": { "min": 1 } } },
+      "icon": "palette",
+      "imageAlt": "A painter's palette glowing on a dark screen",
+      "title": "PLACEHOLDER: Where does the training data come from?",
+      "situation": "PLACEHOLDER situation. {appName} needs pictures to train its new diagram helper. A developer finds a site full of student art you could copy for free.\n\nA second paragraph starts after a blank line (\\n\\n in JSON).",
+      "variants": [
+        {
+          "_comment": "Shown instead of the normal text when this condition is true. Try it with ?debug=1 and set User Trust to 30.",
+          "when": { "meters": { "trust": { "max": 40 } } },
+          "title": "PLACEHOLDER (variant): Training data, with trust already low",
+          "situation": "PLACEHOLDER variant text. Users already doubt {appName}, and now you need training data."
+        }
+      ],
+      "choices": [
+        {
+          "id": "scrape",
+          "label": "PLACEHOLDER Choice A: Copy the art without asking",
+          "consequence": "PLACEHOLDER consequence A. The feature ships fast, but some artists notice their work inside {appName}.",
+          "meterChanges": { "money": 10, "trust": -5, "society": -10, "morale": 0, "users": 400 },
+          "setFlags": ["scraped_art"],
+          "headlineTemplate": "PLACEHOLDER_under_fire",
+          "conceptNote": {
+            "term": "PLACEHOLDER: Copyright & training data",
+            "text": "PLACEHOLDER: a choice can have its own concept note. It replaces the event's note in the Decision Recap."
+          }
+        },
+        {
+          "id": "license",
+          "label": "PLACEHOLDER Choice B: Pay artists to license their work",
+          "consequence": "PLACEHOLDER consequence B. It costs money, but artists start recommending {appName}.",
+          "meterChanges": { "money": -10, "trust": 5, "society": 5, "morale": 5 },
+          "setFlags": ["licensed_data"],
+          "headlineTemplate": "PLACEHOLDER_praise"
+        },
+        {
+          "id": "wait",
+          "label": "PLACEHOLDER Choice C: Delay the feature",
+          "consequence": "PLACEHOLDER consequence C. Nothing breaks, but the team is bored.",
+          "meterChanges": { "morale": -5, "users": -100 },
+          "headlineTemplate": "PLACEHOLDER_neutral"
+        },
+        {
+          "id": "partner",
+          "label": "PLACEHOLDER Choice D (unlocked): Only visible when the flag licensed_data is set",
+          "requires": { "all": ["licensed_data"] },
+          "consequence": "PLACEHOLDER consequence D. This choice is hidden unless its requires condition is true.",
+          "meterChanges": { "trust": 10 },
+          "clearFlags": ["licensed_data"],
+          "setFlags": ["art_partnership"],
+          "headlineTemplate": "PLACEHOLDER_praise"
+        }
+      ],
+      "conceptNote": {
+        "term": "PLACEHOLDER: Training data",
+        "text": "PLACEHOLDER concept note shown in the Decision Recap, e.g. what training data is and why its source matters."
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "_comment": "Delayed consequences. A callback fires `delay` quarters after its trigger first becomes true. PLACEHOLDER content below.",
+  "callbacks": [
+    {
+      "id": "PLACEHOLDER_art_lawsuit",
+      "trigger": { "all": ["scraped_art"], "none": ["art_partnership"] },
+      "delay": 2,
+      "unit": "unit2",
+      "icon": "scale",
+      "imageAlt": "Scales of justice in neon light",
+      "title": "PLACEHOLDER: The artists are suing",
+      "situation": "PLACEHOLDER callback text. It is now Q{quarter}, two quarters after a choice set the flag scraped_art. A group of artists says {appName} used their work without permission.",
+      "variants": [
+        {
+          "when": { "all": ["scraped_art"], "meters": { "trust": { "max": 30 } } },
+          "situation": "PLACEHOLDER variant: the lawsuit lands while trust is already very low."
+        }
+      ],
+      "choices": [
+        {
+          "label": "PLACEHOLDER: Settle and pay the artists",
+          "consequence": "PLACEHOLDER: You pay up and remove their art from the training data.",
+          "meterChanges": { "money": -15, "trust": 5, "society": 5 },
+          "clearFlags": ["scraped_art"],
+          "setFlags": ["settled_lawsuit"],
+          "headlineTemplate": "PLACEHOLDER_settled"
+        },
+        {
+          "label": "PLACEHOLDER: Fight it in court",
+          "consequence": "PLACEHOLDER: The case drags on. Your team spends weeks on lawyers instead of code.",
+          "meterChanges": { "money": -5, "trust": -10, "morale": -10 },
+          "headlineTemplate": "PLACEHOLDER_lawsuit"
+        }
+      ],
+      "conceptNote": {
+        "term": "PLACEHOLDER: Copyright lawsuits",
+        "text": "PLACEHOLDER concept note for the callback, shown in the Decision Recap."
+      }
+    }
+  ]
+}
