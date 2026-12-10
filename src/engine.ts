@@ -154,12 +154,25 @@ export function visibleChoiceIndices(choices: Choice[], state: GameState): numbe
   return choices.map((c, i) => (checkCondition(c.requires, state.flags, state.meters) ? i : -1)).filter((i) => i >= 0);
 }
 
-function applyChanges(state: GameState, choice: Choice): Deltas {
+/**
+ * Optional randomness (config.meterVariance). Each non-zero change moves by up to
+ * `variance` points either way, but never flips sign or drops to 0, so a "good"
+ * choice is always good and a "bad" one always bad.
+ */
+export function wobble(change: number, variance: number, rand: () => number = Math.random): number {
+  const v = Math.max(0, Math.floor(variance));
+  if (v === 0 || change === 0) return change;
+  const shifted = change + Math.floor(rand() * (2 * v + 1)) - v;
+  return change > 0 ? Math.max(1, shifted) : Math.min(-1, shifted);
+}
+
+function applyChanges(state: GameState, choice: Choice, variance = 0): Deltas {
   const deltas: Deltas = { meters: {}, users: 0 };
   const mc = choice.meterChanges ?? {};
   for (const key of METER_KEYS) {
-    const change = mc[key];
-    if (typeof change !== 'number' || change === 0) continue;
+    const raw = mc[key];
+    if (typeof raw !== 'number' || raw === 0) continue;
+    const change = wobble(raw, variance);
     const before = state.meters[key];
     state.meters[key] = clamp(before + change);
     const actual = state.meters[key] - before;
@@ -241,7 +254,7 @@ export function choose(state: GameState, content: Content, choiceIndex: number):
   const ctxBefore = { content, state };
   title = fill(title, ctxBefore);
 
-  const deltas = applyChanges(state, choice);
+  const deltas = applyChanges(state, choice, content.config.meterVariance ?? 0);
   const recentFlags = choice.setFlags ?? [];
   const headline = makeHeadline(state, content, choice.headlineTemplate, recentFlags);
   const entry: RecapEntry = {

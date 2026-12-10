@@ -20,6 +20,10 @@ export interface ConceptNote {
 
 export type MeterChanges = Partial<Record<MeterKey | 'users', number>>;
 
+/** Which play style a choice represents. Only the balance simulator reads it. */
+export type StrategyTag = 'greedy' | 'ethical' | 'middle';
+export const STRATEGY_TAGS: StrategyTag[] = ['greedy', 'ethical', 'middle'];
+
 export interface Choice {
   id?: string;
   label: string;
@@ -30,6 +34,7 @@ export interface Choice {
   clearFlags?: string[];
   headlineTemplate?: string;
   conceptNote?: ConceptNote | string;
+  strategy?: StrategyTag;
 }
 
 export interface Variant {
@@ -104,6 +109,8 @@ export interface Config {
   usersLabel: string;
   userGrowth?: { basePercent?: number; percentPerTrustPoint?: number };
   maxMeterEndsGame: boolean;
+  /** Random wobble added to each meter change (0 = off). 2 means up to 2 points either way. */
+  meterVariance?: number;
   showConceptAfterEachChoice?: boolean;
   units: Unit[];
   howToPlay: string[];
