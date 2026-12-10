@@ -131,7 +131,9 @@ Run `npm run validate` first. Errors will break the game for players.
 
 1. Push this folder to a GitHub repository.
 2. In the repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Every push to `main` now runs `.github/workflows/deploy.yml`, which validates the content, builds the site and publishes it.
+3. Every push to `main` now runs `.github/workflows/deploy.yml`, which validates the content, builds the site and publishes it. Pull requests get the same checks without publishing.
+
+On a free GitHub account, Pages only publishes **public** repositories. While your repository is private, the workflow still validates and builds every push but skips the publish step. To put the game online, make the repository public or use Vercel (below).
 
 The site works from any sub-folder (`username.github.io/repo-name/`), so no extra setup is needed.
 
