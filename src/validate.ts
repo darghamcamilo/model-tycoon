@@ -3,7 +3,7 @@
 // Must stay free of DOM and Vite-only code.
 import { ICON_NAMES } from './icons.ts';
 import { KNOWN_PLACEHOLDERS } from './text.ts';
-import { METER_KEYS } from './types.ts';
+import { METER_KEYS, STRATEGY_TAGS } from './types.ts';
 
 export interface Issue {
   level: 'error' | 'warning';
@@ -18,14 +18,14 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 const KEYS = {
-  config: ['appName', 'gameTitle', 'tagline', 'defaultFounderName', 'totalQuarters', 'startingMeters', 'startingUsers', 'meters', 'usersLabel', 'userGrowth', 'maxMeterEndsGame', 'showConceptAfterEachChoice', 'units', 'howToPlay', 'intro', 'quietQuarter'],
+  config: ['appName', 'gameTitle', 'tagline', 'defaultFounderName', 'totalQuarters', 'startingMeters', 'startingUsers', 'meters', 'usersLabel', 'userGrowth', 'maxMeterEndsGame', 'meterVariance', 'showConceptAfterEachChoice', 'units', 'howToPlay', 'intro', 'quietQuarter'],
   event: ['id', 'quarter', 'unit', 'title', 'situation', 'icon', 'image', 'imageAlt', 'priority', 'requires', 'variants', 'choices', 'conceptNote'],
-  choice: ['id', 'label', 'requires', 'consequence', 'meterChanges', 'setFlags', 'clearFlags', 'headlineTemplate', 'conceptNote'],
+  choice: ['id', 'label', 'requires', 'consequence', 'meterChanges', 'setFlags', 'clearFlags', 'headlineTemplate', 'conceptNote', 'strategy'],
   variant: ['when', 'title', 'situation', 'icon', 'imageAlt', 'conceptNote'],
   condition: ['all', 'any', 'none', 'meters'],
   callback: ['id', 'trigger', 'delay', 'unit', 'title', 'situation', 'icon', 'image', 'imageAlt', 'variants', 'conceptNote', 'choices', 'continueLabel', 'consequence', 'meterChanges', 'setFlags', 'clearFlags', 'headlineTemplate'],
   ending: ['id', 'type', 'isDefault', 'priority', 'triggers', 'conditions', 'tone', 'magazine', 'issue', 'coverHeadline', 'coverSubhead', 'coverLines', 'storyTitle', 'body', 'pullQuote', 'variants'],
-  endingVariant: ['when', 'coverHeadline', 'coverSubhead', 'coverLines', 'storyTitle', 'body', 'pullQuote'],
+  endingVariant: ['when', 'tone', 'coverHeadline', 'coverSubhead', 'coverLines', 'storyTitle', 'body', 'pullQuote'],
   headlines: ['flagDescriptions', 'templates', 'conditionalHeadlines', 'quietQuarterTemplate'],
   conditionalHeadline: ['id', 'when', 'template', 'once'],
   conceptNote: ['term', 'text'],
@@ -60,6 +60,14 @@ export function validateContent(raw: RawContent): Issue[] {
   for (const k of ['appName', 'gameTitle', 'defaultFounderName', 'usersLabel']) {
     if (!isStr(config[k])) err('config.json', `"${k}" must be text.`);
   }
+  if (isStr(config.defaultFounderName)) {
+    const others = [...config.defaultFounderName.matchAll(/\{([a-zA-Z_]+)[^}]*\}/g)].map((m) => m[1]).filter((k) => k !== 'appName');
+    if (others.length) warn('config.json', `"defaultFounderName" can only use {appName}. Take out ${others.map((k) => `{${k}}`).join(' ')}.`);
+  }
+  // Players can rename the startup, so story text must say {appName}, never the default name itself.
+  const appLiteral = isStr(config.appName) ? config.appName.trim() : '';
+  const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const appLiteralRe = appLiteral.length >= 3 ? new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(appLiteral)}(?=$|[^\\p{L}\\p{N}])`, 'u') : null;
   const total = isNum(config.totalQuarters) ? config.totalQuarters : 6;
   if (!isNum(config.totalQuarters) || config.totalQuarters < 1) err('config.json', '"totalQuarters" must be a number (6).');
   const sm = isObj(config.startingMeters) ? config.startingMeters : {};
@@ -68,6 +76,8 @@ export function validateContent(raw: RawContent): Issue[] {
     if (!isNum(v) || v <= 0 || v >= 100) err('config.json → startingMeters', `"${m}" must be a number between 1 and 99.`);
   }
   if (!isNum(config.startingUsers)) err('config.json', '"startingUsers" must be a number.');
+  if (config.meterVariance !== undefined && (!isNum(config.meterVariance) || config.meterVariance < 0 || config.meterVariance > 10))
+    err('config.json', '"meterVariance" must be a number from 0 (off) to 10.');
   const meterCfg = isObj(config.meters) ? config.meters : {};
   for (const m of METER_KEYS) {
     const mc = meterCfg[m];
@@ -123,6 +133,8 @@ export function validateContent(raw: RawContent): Issue[] {
       err(where, `"${field}" must be text.`);
       return;
     }
+    if (appLiteralRe?.test(text))
+      warn(where, `"${field}" types the startup's default name "${appLiteral}". Write {appName} instead, so the name the player picks shows up.`);
     const re = /\{([a-zA-Z_]+)(?::([a-zA-Z0-9_\-]+))?\}/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(text))) {
@@ -199,6 +211,16 @@ export function validateContent(raw: RawContent): Issue[] {
     for (const k of ['setFlags', 'clearFlags']) if (c[k] !== undefined && !isStrArr(c[k])) err(where, `"${k}" must be a list of flag names.`);
     checkHeadlineRef(c.headlineTemplate, where);
     checkConcept(c.conceptNote, where);
+    if (c.strategy !== undefined && !(STRATEGY_TAGS as string[]).includes(String(c.strategy)))
+      err(where, `"strategy" must be one of: ${STRATEGY_TAGS.join(', ')}.`);
+  };
+
+  /** The balance simulator needs one greedy, one ethical and one middle choice that are always visible. */
+  const checkStrategyTags = (choices: unknown[], where: string) => {
+    const tags = choices.filter((c) => isObj(c) && c.requires === undefined).map((c) => (c as Obj).strategy);
+    const missing = STRATEGY_TAGS.filter((t) => !tags.includes(t));
+    if (missing.length) warn(where, `No always-visible choice is tagged "strategy": ${missing.map((m) => `"${m}"`).join(', ')}. npm run balance will guess.`);
+    for (const t of STRATEGY_TAGS) if (tags.filter((x) => x === t).length > 1) warn(where, `More than one always-visible choice is tagged "${t}".`);
   };
 
   const checkVariants = (variants: unknown, where: string, allowed: string[]) => {
@@ -213,6 +235,7 @@ export function validateContent(raw: RawContent): Issue[] {
       for (const k of ['title', 'situation', 'coverHeadline', 'coverSubhead', 'storyTitle', 'pullQuote']) if (v[k] !== undefined) checkText(v[k], w, k);
       checkIcon(v.icon, w);
       checkConcept(v.conceptNote, w);
+      if (v.tone !== undefined && !['good', 'mixed', 'bad'].includes(String(v.tone))) warn(w, '"tone" should be "good", "mixed" or "bad".');
     });
   };
 
@@ -246,6 +269,7 @@ export function validateContent(raw: RawContent): Issue[] {
       const always = e.choices.filter((c) => isObj(c) && c.requires === undefined).length;
       if (always < 3) warn(where, `Only ${always} choice(s) are always visible. Players should normally see 3.`);
       e.choices.forEach((c, j) => checkChoice(c, `${where} → choices[${j}]`));
+      checkStrategyTags(e.choices, where);
     }
   });
   for (let q = 1; q <= total; q++) {
@@ -271,6 +295,7 @@ export function validateContent(raw: RawContent): Issue[] {
     checkConcept(c.conceptNote, where);
     if (Array.isArray(c.choices) && c.choices.length > 0) {
       c.choices.forEach((ch, j) => checkChoice(ch, `${where} → choices[${j}]`));
+      if (c.choices.filter((ch) => isObj(ch) && ch.requires === undefined).length >= 3) checkStrategyTags(c.choices, where);
       for (const k of ['consequence', 'meterChanges', 'setFlags', 'clearFlags', 'headlineTemplate', 'continueLabel'])
         if (c[k] !== undefined) warn(where, `"${k}" is ignored because this callback has "choices".`);
     } else {
@@ -361,9 +386,27 @@ export function validateContent(raw: RawContent): Issue[] {
       if (!isObj(s) || !isStr(s.heading) || !isStrArr(s.body)) err(`credits.json → sections[${i}]`, 'Each section needs "heading" and "body" (a list of paragraphs).');
     });
 
-  // Anything still labelled PLACEHOLDER
-  const placeholderCount = JSON.stringify([raw.events, raw.callbacks, raw.endings]).match(/PLACEHOLDER/g)?.length ?? 0;
-  if (placeholderCount > 0) warn('content', `"PLACEHOLDER" still appears ${placeholderCount} time(s) in events, callbacks or endings.`);
+  // Anything still marked as unfinished
+  const files: [string, unknown][] = [
+    ['config.json', raw.config],
+    ['events.json', raw.events],
+    ['callbacks.json', raw.callbacks],
+    ['headlines.json', raw.headlines],
+    ['endings.json', raw.endings],
+    ['credits.json', raw.credits],
+  ];
+  const markers: [string, RegExp][] = [
+    ['PLACEHOLDER', /PLACEHOLDER/g],
+    ['TEMP', /\bTEMP\b/g],
+    ['[FILL IN', /\[FILL IN/g],
+  ];
+  for (const [file, data] of files) {
+    const text = JSON.stringify(data ?? '');
+    for (const [label, re] of markers) {
+      const n = text.match(re)?.length ?? 0;
+      if (n > 0) warn(file, `"${label}" still appears ${n} time(s). Replace it before you publish.`);
+    }
+  }
 
   return issues;
 }

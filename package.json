@@ -8,6 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "validate": "node scripts/validate.ts",
+    "test": "node --test-reporter=spec tests/engine.test.ts",
+    "balance": "node scripts/balance.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

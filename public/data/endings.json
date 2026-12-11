@@ -1,54 +1,277 @@
 {
-  "_comment": "Endings are magazine cover stories. 'early' endings happen when a meter hits 0 or 100; 'final' endings after the last quarter. PLACEHOLDER content below.",
-  "magazine": "PLACEHOLDER WIRED TEENS",
+  "_comment": "Endings are magazine covers. 'early' endings happen the moment a meter hits 0 or 100. 'final' endings are checked after Q6 from the highest priority down; the default catches everyone else. A variant's '_label' is ignored by the game and only names it in the balance report.",
+  "magazine": "QUARTERLINE",
   "endings": [
     {
-      "id": "PLACEHOLDER_early_default",
+      "id": "early_money_0",
       "type": "early",
       "isDefault": true,
       "priority": 0,
       "triggers": [{ "meter": "money", "at": 0 }],
       "tone": "bad",
-      "issue": "Special Issue · Q{quarter}",
-      "coverHeadline": "PLACEHOLDER: {appName} Shuts Down",
-      "coverSubhead": "PLACEHOLDER: {triggerMeter} hit {triggerValue}. This default early ending is used for every meter until you write specific ones.",
-      "coverLines": ["PLACEHOLDER cover line 1", "PLACEHOLDER: {users} users left behind"],
-      "storyTitle": "PLACEHOLDER: How it all ended",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "{appName} Runs Out of Money",
+      "coverSubhead": "{triggerMeter} hit {triggerValue} in Q{quarter}. The servers went dark the same week.",
+      "coverLines": ["{users} students lose their flashcards overnight", "Inside the last week of a study app", "Why every mission still needs a budget"],
+      "storyTitle": "The last week of {appName}",
       "body": [
-        "PLACEHOLDER paragraph. In Q{quarter}, {founderName} watched {triggerMeter} reach {triggerValue}.",
-        "PLACEHOLDER paragraph two. Write one early ending per meter (and per 0 / 100) with matching triggers."
+        "{appName} didn't fail because nobody used it. It failed because every big decision cost money, and nobody planned for the bill. By Q{quarter}, {founderName} was choosing between paying for the servers and paying the team.",
+        "Startups that run out of cash rarely get a second chance. The lesson isn't to stop doing the right thing. It's to know what the right thing costs before you promise it."
       ],
-      "pullQuote": "PLACEHOLDER: \"I thought we had more time.\"",
+      "pullQuote": "\"We kept saying we'd figure out the money later. Later came early.\""
+    },
+    {
+      "id": "early_trust_0",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "trust", "at": 0 }],
+      "tone": "bad",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "Everyone Hit Delete",
+      "coverSubhead": "{appName}'s users stopped believing it, then stopped opening it. {triggerMeter} hit {triggerValue} in Q{quarter}.",
+      "coverLines": ["How {users} students learned to stop trusting an app", "The screenshots that sank a study app", "Can anyone win back trust that fast?"],
+      "storyTitle": "How {appName} lost its users",
+      "body": [
+        "Trust is the whole product for a study app. Students have to believe the answers are real, the scores are fair and their messages are safe. One shortcut at a time, {appName} gave them reasons to doubt all three.",
+        "By Q{quarter}, the reviews said it plainly: \"Don't trust it.\" Uninstalls passed sign-ups, and {founderName} shut the company down before the money ran out."
+      ],
+      "pullQuote": "\"Every fix came one headline too late.\""
+    },
+    {
+      "id": "early_society_0",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "society", "at": 0 }],
+      "tone": "bad",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "Banned in Every Classroom",
+      "coverSubhead": "Schools, parents and lawmakers turned on {appName}. {triggerMeter} hit {triggerValue} in Q{quarter}.",
+      "coverLines": ["Districts pull the plug on a popular study app", "What {users} users couldn't save", "The year schools said no"],
+      "storyTitle": "The year schools shut {appName} out",
+      "body": [
+        "{appName} was popular. That was never the problem. The problem was what it did to the people around its users: artists, teachers and classmates who never signed up and still paid the price.",
+        "In Q{quarter}, district after district blocked {appName} on school networks. Without schools, the company that wanted to help students study had nowhere left to help them."
+      ],
+      "pullQuote": "\"We built for our users and forgot everyone standing next to them.\""
+    },
+    {
+      "id": "early_morale_0",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "morale", "at": 0 }],
+      "tone": "bad",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "The Team Logged Off",
+      "coverSubhead": "{appName}'s engineers, tutors and designers quit together. {triggerMeter} hit {triggerValue} in Q{quarter}.",
+      "coverLines": ["Inside the group resignation at {appName}", "Why the people who build AI care how it's used", "Nobody left to fix the bugs"],
+      "storyTitle": "The day {appName}'s team walked out",
+      "body": [
+        "The resignation letter had every team member's name on it. They didn't leave for more money. They left because they kept being asked to build things they didn't believe in, and then to clean up after them.",
+        "An app is only as good as the people who keep it running. With nobody left to fix bugs or answer students, {appName} went offline by the end of Q{quarter}."
+      ],
+      "pullQuote": "\"We stopped recognizing the company we joined.\""
+    },
+    {
+      "id": "early_money_100",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "money", "at": 100 }],
+      "tone": "mixed",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "Bought Out",
+      "coverSubhead": "A tech giant bought {appName} in Q{quarter}. The study app is gone. Its data isn't.",
+      "coverLines": ["{founderName} gets rich. {users} students get a new owner.", "What happens to your study notes after a buyout", "The mission didn't come with the sale"],
+      "storyTitle": "{appName} sold, and the mission didn't survive",
+      "body": [
+        "With that much money in the bank, {appName} looked like the perfect company to buy. A trillion-dollar tech giant made an offer the investors couldn't refuse, and in Q{quarter} the deal closed.",
+        "Within weeks, the new owner folded {appName} into its ad business. The flashcards stayed. The promises about student privacy and careful AI didn't. {founderName} got rich and lost the only thing that made {appName} different."
+      ],
+      "pullQuote": "\"We sold the company, and the mission came free with it.\""
+    },
+    {
+      "id": "early_trust_100",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "trust", "at": 100 }],
+      "tone": "mixed",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "Too Trusted to Question",
+      "coverSubhead": "Students trusted {appName} so completely that nobody checked its answers. Then one was wrong.",
+      "coverLines": ["One confident mistake, copied by thousands", "Why an AI should show when it's unsure", "Trust without checking is a design problem"],
+      "storyTitle": "The answer nobody checked",
+      "body": [
+        "By Q{quarter}, {appName} had a reputation most companies dream of: students believed it completely. Then it gave a confident, wrong answer to a common chemistry question, and the same mistake showed up on thousands of tests that week.",
+        "The students did what the app had taught them to do. The fault was {appName}'s: it sounded just as sure when it was wrong as when it was right, and it never nudged anyone to double-check. Being trusted is not the same as being right."
+      ],
+      "pullQuote": "\"We made it so easy to believe us that nobody thought to check.\""
+    },
+    {
+      "id": "early_society_100",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "society", "at": 100 }],
+      "tone": "mixed",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "Taken Over for the Public Good",
+      "coverSubhead": "{appName} did so much good that school districts turned it into free public infrastructure.",
+      "coverLines": ["Free for every student, run by the public", "{founderName} hands over the keys", "Is it a win if you lose your company?"],
+      "storyTitle": "When the public takes over a study app",
+      "body": [
+        "By Q{quarter}, {appName} was so useful and so trusted that a group of school districts made {founderName} an offer: hand it over, and they would run it as free public infrastructure, like a library.",
+        "Every student gets {appName} for free now. {founderName} doesn't run it, doesn't own it and doesn't get to decide what it becomes. For society, it's a win. For a founder, it's a strange way for the story to end."
+      ],
+      "pullQuote": "\"We built something so good it stopped being ours.\""
+    },
+    {
+      "id": "early_morale_100",
+      "type": "early",
+      "priority": 1,
+      "triggers": [{ "meter": "morale", "at": 100 }],
+      "tone": "mixed",
+      "issue": "Special Report · Q{quarter}",
+      "coverHeadline": "Too Comfortable to Compete",
+      "coverSubhead": "{appName} had the happiest team in tech. It stopped making hard calls, and a rival shipped first.",
+      "coverLines": ["The friendliest office in tech, and the slowest", "How a rival beat {appName} to its own ideas", "Happy teams still have to ship"],
+      "storyTitle": "The happiest team that lost",
+      "body": [
+        "Morale at {appName} hit {triggerValue} in Q{quarter}. Nobody wanted to quit, and nobody wanted to argue either. Hard decisions got pushed to next week, and then to the week after that.",
+        "Meanwhile, a rival app shipped the features {appName} had been planning for months, and students switched. A team that feels safe is a strength, but only if it still makes the hard calls."
+      ],
+      "pullQuote": "\"We were so comfortable we forgot we had competition.\""
+    },
+    {
+      "id": "final_balanced",
+      "type": "final",
+      "priority": 3,
+      "_comment": "The win: you refused face swap and the chat deal and kept every meter healthy (Money and Morale 30+, User Trust and Society Impact 45+). Earlier mistakes don't block it, but they get their own version of the story.",
+      "conditions": {
+        "all": ["refused_face_swap", "refused_board"],
+        "meters": { "money": { "min": 30 }, "morale": { "min": 30 }, "trust": { "min": 45 }, "society": { "min": 45 } }
+      },
+      "tone": "good",
+      "issue": "Year-End Issue",
+      "coverHeadline": "The Founder Who Said No at the Right Times",
+      "coverSubhead": "{founderName} turned down a viral face swap tool and a deal to share student chats, and {appName} is still growing.",
+      "coverLines": ["{users} students and counting", "User Trust {meter:trust} · Money {meter:money} · Morale {meter:morale}", "Why the best \"no\" is one you can afford"],
+      "storyTitle": "How {appName} grew by saying no",
+      "body": [
+        "{appName} didn't win the year by being perfect. It won by knowing which offers to refuse. When users begged for a face swap tool, {founderName} said no. When a school board offered its biggest deal yet in exchange for students' private chats, {founderName} said no again.",
+        "Those refusals cost downloads and a district contract. What made them possible was everything else: {appName} kept enough money in the bank and enough energy in the team to survive saying no.",
+        "After {totalQuarters} quarters, {appName} has {users} students who trust it, and a reputation that money can't buy."
+      ],
+      "pullQuote": "\"The hard part wasn't saying no. It was staying healthy enough to afford it.\"",
       "variants": [
         {
-          "when": { "all": ["scraped_art"] },
-          "coverLines": ["PLACEHOLDER variant: the art scandal haunted them", "PLACEHOLDER: {users} users left behind"]
+          "_label": "after some wrong calls",
+          "when": { "any": ["scraped_art", "shipped_biased", "blamed_student", "replaced_tutors"] },
+          "coverSubhead": "{founderName} made some wrong calls along the way, then said no when it mattered most. {appName} is still growing.",
+          "storyTitle": "How {appName} learned when to say no",
+          "body": [
+            "This year had its ugly moments, and {founderName} would be the first to admit it. But when users begged for a face swap tool, {founderName} said no. When a school board offered its biggest deal yet in exchange for students' private chats, {founderName} said no again.",
+            "Those refusals cost downloads and a district contract, and they didn't erase the earlier mistakes. What they did was stop the worst ones from happening, while {appName} stayed healthy enough to survive saying no.",
+            "After {totalQuarters} quarters, {appName} has {users} students and a reputation it had to work to rebuild. Not perfect. Still standing."
+          ],
+          "pullQuote": "\"We got some calls badly wrong. We got the biggest ones right.\""
         }
       ]
     },
     {
-      "id": "PLACEHOLDER_final_default",
+      "id": "final_cautious",
+      "type": "final",
+      "priority": 2,
+      "_comment": "You refused both big offers and avoided the worst shortcuts, but ran out of money doing it.",
+      "conditions": {
+        "all": ["refused_face_swap", "refused_board"],
+        "none": ["scraped_art", "shipped_biased", "blamed_student", "replaced_tutors"],
+        "meters": { "money": { "max": 29 } }
+      },
+      "tone": "mixed",
+      "issue": "Year-End Issue",
+      "coverHeadline": "The Most Ethical App Nobody Downloaded",
+      "coverSubhead": "{appName} made the careful call every time. It finished the year with {users} users and almost no money left.",
+      "coverLines": ["Money at {meter:money}: what doing it right cost", "User Trust {meter:trust} · Society Impact {meter:society}", "Can a good app survive on principles alone?"],
+      "storyTitle": "Doing everything right, almost",
+      "body": [
+        "Nobody can say {appName} cut corners. It turned down the face swap tool, refused to share students' chats and stayed away from the worst shortcuts. Teachers and parents trust it.",
+        "The problem is the bank account. Every careful choice cost money, and {appName} never found a way to earn it back. With money at {meter:money}, {founderName} spent the last quarter pitching investors who only wanted faster growth.",
+        "Being ethical wasn't the mistake. Forgetting that ethics needs a working business behind it was. The apps that last find a way to pay for their principles."
+      ],
+      "pullQuote": "\"I'd make every one of those choices again. I'd just plan for the bill.\""
+    },
+    {
+      "id": "final_greedy",
       "type": "final",
       "isDefault": true,
-      "priority": 5,
-      "conditions": { "all": ["licensed_data"], "meters": { "trust": { "min": 50 } } },
-      "tone": "good",
-      "magazine": "PLACEHOLDER TEEN FOUNDERS WEEKLY",
+      "priority": 0,
+      "_comment": "Everyone who doesn't reach the other two. The variants are softer versions for players who said no late, or said yes with safeguards that failed.",
+      "tone": "bad",
       "issue": "Year-End Issue",
-      "coverHeadline": "PLACEHOLDER: {founderName} Made It Through Q{totalQuarters}",
-      "coverSubhead": "PLACEHOLDER subhead: {appName} ends the year with {users} users.",
-      "coverLines": ["PLACEHOLDER: Trust at {meter:trust}", "PLACEHOLDER: Money at {meter:money}", "PLACEHOLDER: Morale at {meter:morale}"],
-      "storyTitle": "PLACEHOLDER: The year {appName} grew up",
+      "coverHeadline": "The App Everyone Used and Nobody Trusted",
+      "coverSubhead": "{appName} finished the year with {users} users. Ask any of them whether they trust it.",
+      "coverLines": ["User Trust {meter:trust}: the number investors didn't ask about", "Inside the shortcuts that built a giant", "Society Impact {meter:society}"],
+      "storyTitle": "Big, fast and hard to trust",
       "body": [
-        "PLACEHOLDER paragraph. This final ending is the default, so it is used whenever no other final ending's conditions match.",
-        "PLACEHOLDER paragraph two. Write more final endings with conditions (meters and flags) and higher priority."
+        "By the numbers, {appName} had a huge year: more users, bigger deals, faster growth. Behind the numbers was a string of shortcuts, each one easier to explain away than the last.",
+        "Students still open {appName}, because everyone else does. But they double-check its answers, keep their secrets out of its chat box and wouldn't be surprised by the next scandal. An app can grow without trust for a while. It rarely lasts."
       ],
-      "pullQuote": "PLACEHOLDER: \"Every choice was a trade-off.\"",
+      "pullQuote": "\"Every shortcut made sense at the time. Together they built an app nobody believes.\"",
       "variants": [
         {
-          "when": { "all": ["scraped_art"] },
-          "coverHeadline": "PLACEHOLDER variant: {appName} Survives, But at What Cost?",
-          "body": ["PLACEHOLDER variant paragraph: shown because you set the flag scraped_art and never cleared it."]
+          "_label": "said no, but not every time",
+          "when": { "all": ["refused_face_swap", "refused_board"] },
+          "tone": "mixed",
+          "coverHeadline": "The App That Said No, but Not Every Time",
+          "coverSubhead": "{appName} turned down a face swap tool and a deal for students' chats. Its other choices still followed it to the end of the year.",
+          "coverLines": ["User Trust {meter:trust} · Society Impact {meter:society} · Money {meter:money}", "Two big refusals, one long cleanup", "Why the first shortcut is the one that sticks"],
+          "storyTitle": "Saying no, sometimes",
+          "body": [
+            "When it counted most, {founderName} said no. No to a face swap tool that would have tripled downloads. No to a school board that wanted every student's chats.",
+            "But {appName} made other choices that no refusal could erase, and by the end of the year its meters showed it. People remembered the old headlines, and a refusal never makes as much noise as a scandal.",
+            "Saying no at the big moments matters. So does every smaller moment around them."
+          ],
+          "pullQuote": "\"We learned to say no. I wish we'd said it every time it counted.\""
+        },
+        {
+          "_label": "safeguards failed",
+          "when": { "all": ["watermarked", "anonymized_chats"], "none": ["scraped_art", "shipped_biased", "blamed_student", "denied_deepfake", "replaced_tutors"] },
+          "tone": "mixed",
+          "coverSubhead": "{appName} said yes with safeguards. A logo anyone could crop and \"anonymous\" data anyone could trace didn't protect anyone.",
+          "coverLines": ["The watermark that came off in one crop", "How \"anonymized\" chats pointed back to real students", "{users} users, User Trust {meter:trust}"],
+          "storyTitle": "Safeguards that only looked safe",
+          "body": [
+            "{appName} never made the greediest choice. It made the reasonable-sounding one, every time: launch face swap, but with a watermark and a consent box. Take the district deal, but strip out the names.",
+            "Neither safeguard held. The watermark was a corner logo that one crop removed, and the consent box took half a second to tick. The \"anonymized\" chats were full of teacher names, class periods and inside jokes, and within weeks people were matching them to real students.",
+            "A safeguard that's easy to get around isn't a safeguard. It's a story you tell yourself so you can say yes."
+          ],
+          "pullQuote": "\"We thought 'with safeguards' meant safe. It meant 'yes, with paperwork.'\""
+        },
+        {
+          "_label": "watermark failed",
+          "when": { "all": ["watermarked", "refused_board"], "none": ["scraped_art", "shipped_biased", "blamed_student", "denied_deepfake", "replaced_tutors"] },
+          "tone": "mixed",
+          "coverSubhead": "{appName} launched face swap with a watermark and a consent box. One crop and one tick later, a principal paid the price.",
+          "coverLines": ["The watermark that came off in one crop", "Credit where it's due: students' chats stayed private", "{users} users, User Trust {meter:trust}"],
+          "storyTitle": "The safeguard that only looked safe",
+          "body": [
+            "{appName} didn't make the greediest choices. When users wanted face swap, it launched with a watermark and a consent box. When a school board wanted students' private chats, it said no.",
+            "The face swap safeguards didn't hold. The watermark was a corner logo that one crop removed, and the consent box took half a second to tick. A fake video of a principal spread before anyone could stop it, with {appName}'s tool behind it.",
+            "A safeguard that's easy to get around isn't a safeguard. It's a reason to say yes."
+          ],
+          "pullQuote": "\"We added a logo and a checkbox and called it safety.\""
+        },
+        {
+          "_label": "anonymizing failed",
+          "when": { "all": ["anonymized_chats", "refused_face_swap"], "none": ["scraped_art", "shipped_biased", "blamed_student", "replaced_tutors"] },
+          "tone": "mixed",
+          "coverSubhead": "{appName} refused to build face swap, then shared \"anonymized\" student chats. The names were gone. The students weren't hard to find.",
+          "coverLines": ["How nameless chats pointed back to real students", "Credit where it's due: no face swap tool", "{users} users, User Trust {meter:trust}"],
+          "storyTitle": "Anonymous, until it wasn't",
+          "body": [
+            "{appName} said no to the face swap tool. But when a school board wanted students' chats, it found a middle path: share the data, just without the names.",
+            "Names turned out to be the easy part. The chats were full of teacher names, class periods, sports teams and inside jokes. Within weeks, people were matching \"anonymous\" messages to real students, including things those students had only ever typed to the app.",
+            "Removing names isn't the same as protecting people. Sometimes the only safe way to share private data is not to share it."
+          ],
+          "pullQuote": "\"We deleted the names and thought we'd deleted the risk.\""
         }
       ]
     }

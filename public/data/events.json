@@ -1,66 +1,278 @@
 {
-  "_comment": "One event per quarter. See CONTENT_GUIDE.md for every field. Everything below is PLACEHOLDER text that shows each feature of the format.",
+  "_comment": "One event per quarter. See CONTENT_GUIDE.md for every field. Choices are tagged greedy / ethical / middle for npm run balance. Greedy and ethical choices are risky (biggest move 15-25); middle choices are safe right now (every move 5 or less).",
   "events": [
     {
-      "id": "PLACEHOLDER_q1_training_data",
+      "id": "q1_scraped_art",
       "quarter": 1,
       "unit": "unit1",
-      "priority": 0,
-      "requires": { "meters": { "money": { "min": 1 } } },
       "icon": "palette",
-      "imageAlt": "A painter's palette glowing on a dark screen",
-      "title": "PLACEHOLDER: Where does the training data come from?",
-      "situation": "PLACEHOLDER situation. {appName} needs pictures to train its new diagram helper. A developer finds a site full of student art you could copy for free.\n\nA second paragraph starts after a blank line (\\n\\n in JSON).",
+      "imageAlt": "A glowing paint palette on a dark screen",
+      "title": "The $50,000 shortcut",
+      "situation": "{appName} wants to add illustrated flashcards, but your picture model draws like a toddler. An investor has an offer: $50,000 today if you train it on 2 million images copied from a big art-sharing site. Nobody asked the artists. The investor says everyone in AI does this and lawyers can sort it out later. Your lead engineer goes quiet. That money would pay for a year of servers.",
+      "choices": [
+        {
+          "id": "scrape",
+          "strategy": "greedy",
+          "label": "Take the money and scrape all 2 million",
+          "consequence": "The new flashcards look amazing, and sign-ups jump. Then artists start finding their own drawings, signatures and all, inside {appName}'s study cards. A few post side-by-side comparisons that spread fast. Your lead engineer asks to be moved off the project. The investor sends a thumbs-up emoji.",
+          "meterChanges": { "money": 15, "trust": -5, "society": -15, "morale": -5, "users": 400 },
+          "setFlags": ["scraped_art"],
+          "headlineTemplate": "h_q1_scrape"
+        },
+        {
+          "id": "license",
+          "strategy": "ethical",
+          "label": "Pay artists to license their work",
+          "consequence": "You turn down the investor and use company cash to license art from a few thousand artists who agree to be paid. The flashcards launch later and look a little less flashy. Artists start sharing {appName} with their followers, and your team is proud of how you did it.",
+          "meterChanges": { "money": -15, "trust": 5, "society": 5, "morale": 5, "users": 150 },
+          "setFlags": ["licensed_art"],
+          "headlineTemplate": "h_q1_license"
+        },
+        {
+          "id": "opt_in",
+          "strategy": "middle",
+          "label": "Use only public domain and opt-in student art",
+          "consequence": "You train on old public domain paintings plus drawings from art students who opt in. The flashcards are plainer, and some subjects have no pictures at all. Nobody complains, and nobody gets excited either. The art students love seeing their names in the credits.",
+          "meterChanges": { "money": -5, "trust": 3, "society": 5, "morale": -3, "users": -50 },
+          "setFlags": ["opt_in_art"],
+          "headlineTemplate": "h_q1_optin"
+        }
+      ],
+      "conceptNote": {
+        "term": "Copyright & training data",
+        "text": "AI models learn from huge collections of images and text, often copied from the internet. Courts are still deciding when training on artists' work without permission is legal, and many companies now license data or ask creators to opt in."
+      }
+    },
+    {
+      "id": "q2_essay_bias",
+      "quarter": 2,
+      "unit": "unit2",
+      "icon": "scale",
+      "imageAlt": "A set of balance scales tipped to one side",
+      "title": "The essay grader's blind spot",
+      "situation": "{appName}'s essay feedback is your most popular feature. Then a teacher emails you a spreadsheet: essays by English learners score almost a full grade lower than similar essays by native speakers. Your engineers trace it to the training data, which came mostly from native speakers. Fixing it will take two months. A school network wants to sign a big contract next week, and essay feedback is the part they want most.",
+      "choices": [
+        {
+          "id": "ship_now",
+          "strategy": "greedy",
+          "label": "Ship it now and fix it later",
+          "consequence": "The contract goes through and the money lands. Thousands of new students get essay scores that same week. Your team files the problem as a low-priority ticket because the next release is already late. A few English learners start asking their teachers why {appName} keeps scoring them so low.",
+          "meterChanges": { "money": 15, "trust": -5, "society": -15, "morale": -5, "users": 600 },
+          "setFlags": ["shipped_biased"],
+          "headlineTemplate": "h_q2_ship"
+        },
+        {
+          "id": "pause_fix",
+          "strategy": "ethical",
+          "label": "Pause and fix it first",
+          "consequence": "You tell the school network the truth and ask for two months. They sign a smaller deal with a later start date. Your team retrains the model on essays from English learners and tests the scores across groups before relaunching. It's slow, unglamorous work, and it works.",
+          "meterChanges": { "money": -10, "trust": 0, "society": 15, "morale": -5 },
+          "setFlags": ["fixed_bias"],
+          "headlineTemplate": "h_q2_fix"
+        },
+        {
+          "id": "label",
+          "strategy": "middle",
+          "label": "Ship it with a warning label",
+          "consequence": "You ship on time with a note under every score: \"May be less accurate for English learners.\" The contract goes through. Some teachers appreciate the honesty. Others point out that a label doesn't change anyone's score. It just tells students the problem is theirs to work around.",
+          "meterChanges": { "money": 5, "trust": -3, "society": -5, "morale": 0, "users": 400 },
+          "setFlags": ["bias_label"],
+          "headlineTemplate": "h_q2_label"
+        }
+      ],
+      "conceptNote": {
+        "term": "Algorithmic bias",
+        "text": "AI learns patterns from its training data. If most of that data comes from one group, the AI can treat other groups unfairly, so careful teams test how a tool performs for different groups before it launches."
+      }
+    },
+    {
+      "id": "q3_fake_quote",
+      "quarter": 3,
+      "unit": "unit3",
+      "icon": "book",
+      "imageAlt": "An open book with one glowing, made-up line",
+      "title": "The quote that never existed",
+      "situation": "A sophomore used {appName} to research her history paper. The app gave her a powerful quote from a famous speech, complete with a page number. The quote doesn't exist. Her teacher checked, and she got a zero for citing a fake source. Now her post about it has thousands of shares, and reporters are asking whether {appName} makes things up. Your support inbox is filling with screenshots.",
+      "choices": [
+        {
+          "id": "blame",
+          "strategy": "greedy",
+          "label": "Blame the user for not checking",
+          "consequence": "Your statement says students are responsible for checking their sources. Technically true. The internet doesn't take it well: people share it next to her post with the caption \"they blamed a kid for their own bug.\" Teachers forward it to each other. Your team quietly patches the bug anyway.",
+          "meterChanges": { "money": 5, "trust": -15, "society": -10, "morale": -5, "users": -200 },
+          "setFlags": ["blamed_student"],
+          "headlineTemplate": "h_q3_blame"
+        },
+        {
+          "id": "checker",
+          "strategy": "ethical",
+          "label": "Build a citation checker, even if it's slow",
+          "consequence": "You apologize publicly, help the student appeal her grade, and pause new features to build a checker that matches every quote to a real source. Answers now take a few seconds longer, and the work isn't cheap. Teachers start recommending {appName} because it shows its sources.",
+          "meterChanges": { "money": -5, "trust": 20, "society": 5, "morale": -5, "users": 200 },
+          "setFlags": ["citation_checker"],
+          "headlineTemplate": "h_q3_checker"
+        },
+        {
+          "id": "quiet_refund",
+          "strategy": "middle",
+          "label": "Quietly refund her and patch the bug",
+          "consequence": "You send the student a refund and a private apology, and your team patches that one bug. No public statement. The story fades within a week. But the app still can't tell a real quote from a made-up one, and the next student who gets a fake quote won't have a viral post.",
+          "meterChanges": { "money": -3, "trust": -2, "society": -2, "morale": 0 },
+          "setFlags": ["quiet_refund"],
+          "headlineTemplate": "h_q3_quiet"
+        },
+        {
+          "id": "audit",
+          "_comment": "Unlockable 4th choice: only shown if you shipped the biased essay scorer in Q2. Choosing it cancels the 'post that blew up' callback.",
+          "strategy": "ethical",
+          "requires": { "all": ["shipped_biased"] },
+          "label": "Pause launches and audit everything, essay scorer too",
+          "consequence": "Two problems in two quarters is a pattern. You freeze new features and audit the whole app. The team builds a citation checker, retrains the essay scorer on English learners' writing, and publishes the results. It's expensive and exhausting. It's also the first time critics say something nice about {appName}.",
+          "meterChanges": { "money": -20, "trust": 10, "society": 15, "morale": -5, "users": 100 },
+          "setFlags": ["audited", "citation_checker"],
+          "clearFlags": ["shipped_biased"],
+          "headlineTemplate": "h_q3_audit"
+        }
+      ],
+      "conceptNote": {
+        "term": "AI hallucination",
+        "text": "AI chatbots can produce confident, detailed text that is false, including quotes and sources that don't exist. Always check a quote or citation against the original source before you use it."
+      }
+    },
+    {
+      "id": "q4_face_swap",
+      "quarter": 4,
+      "unit": "unit4",
+      "icon": "camera",
+      "imageAlt": "A video camera with a glitching face on its screen",
+      "title": "Face swap your teacher",
+      "situation": "The most requested feature on {appName}'s forum has nothing to do with studying. Users want \"face swap your teacher\": upload a photo, and the app makes a video of that teacher saying anything you type. Your data team says it would triple downloads in a month. Your newest engineer already built a demo, and it's funny. It's also a tool for making a real person say things they never said.",
+      "choices": [
+        {
+          "id": "launch",
+          "strategy": "greedy",
+          "label": "Launch it and watch the downloads",
+          "consequence": "Downloads triple, just like the data team said. Most videos are silly: teachers announcing pizza day or rapping the quadratic formula. Then some aren't silly. Teachers find videos of themselves saying cruel things they would never say, and your support team has no fast way to take them down.",
+          "meterChanges": { "money": 20, "trust": -10, "society": -20, "morale": -5, "users": 2500 },
+          "setFlags": ["face_swap_live", "face_swap_unguarded"],
+          "headlineTemplate": "h_q4_launch"
+        },
+        {
+          "id": "refuse",
+          "strategy": "ethical",
+          "label": "Refuse to build it",
+          "consequence": "You tell your team {appName} won't make videos of real people without their consent. Some users complain, and a rival app launches a copy within a week. But parents and teachers notice what you didn't do, and a few schools that were on the fence sign up.",
+          "meterChanges": { "money": 0, "trust": -5, "society": 15, "morale": 5, "users": 200 },
+          "setFlags": ["refused_face_swap"],
+          "headlineTemplate": "h_q4_refuse"
+        },
+        {
+          "id": "watermark",
+          "_comment": "Looks safe now. The watermark is a corner logo and the consent check is a checkbox, so the principal deepfake callback still fires in Q5.",
+          "strategy": "middle",
+          "label": "Launch with a watermark and consent check",
+          "consequence": "You launch with a small {appName} logo in the corner of every video and a box users must tick to confirm the person agreed. Downloads double. Your team feels good about the safeguards. One engineer points out that the logo can be cropped and the box takes half a second to tick.",
+          "meterChanges": { "money": 5, "trust": -2, "society": -3, "morale": 0, "users": 1500 },
+          "setFlags": ["face_swap_live", "watermarked"],
+          "headlineTemplate": "h_q4_watermark"
+        }
+      ],
+      "conceptNote": {
+        "term": "Deepfakes",
+        "text": "AI can make realistic fake videos of real people saying things they never said. Making one without the person's consent can seriously hurt them, and a visible watermark can often be cropped or edited out."
+      }
+    },
+    {
+      "id": "q5_district_deal",
+      "quarter": 5,
+      "unit": "unit5",
+      "icon": "eye",
+      "imageAlt": "A glowing eye looking at a stack of chat bubbles",
+      "title": "The district deal",
+      "situation": "The school board of a large district wants to buy {appName} for every one of its students. It's the biggest deal you've ever been offered. There's one condition: the board wants access to every student's chats with the app. They say it's for safety, to catch cheating and spot students in trouble. Students wouldn't be told who reads their messages. A draft contract is already in your inbox.",
       "variants": [
         {
-          "_comment": "Shown instead of the normal text when this condition is true. Try it with ?debug=1 and set User Trust to 30.",
-          "when": { "meters": { "trust": { "max": 40 } } },
-          "title": "PLACEHOLDER (variant): Training data, with trust already low",
-          "situation": "PLACEHOLDER variant text. Users already doubt {appName}, and now you need training data."
+          "_comment": "Flag-based variant: if you blamed the student in Q3, teachers banned the app, and the board uses the ban as leverage.",
+          "when": { "all": ["blamed_student"] },
+          "title": "A way back into the district",
+          "situation": "After {appName} blamed a student for its fake quote, teachers across a large district banned the app from their classes. Now that district's school board has an offer: they'll lift the ban and buy {appName} for every student. There's one condition: the board wants access to every student's chats with the app, for safety. Students wouldn't be told who reads their messages. The ban could be gone by Monday."
         }
       ],
       "choices": [
         {
-          "id": "scrape",
-          "label": "PLACEHOLDER Choice A: Copy the art without asking",
-          "consequence": "PLACEHOLDER consequence A. The feature ships fast, but some artists notice their work inside {appName}.",
-          "meterChanges": { "money": 10, "trust": -5, "society": -10, "morale": 0, "users": 400 },
-          "setFlags": ["scraped_art"],
-          "headlineTemplate": "PLACEHOLDER_under_fire",
-          "conceptNote": {
-            "term": "PLACEHOLDER: Copyright & training data",
-            "text": "PLACEHOLDER: a choice can have its own concept note. It replaces the event's note in the Decision Recap."
-          }
+          "id": "accept",
+          "strategy": "greedy",
+          "label": "Accept and hand over the chats",
+          "consequence": "It's the biggest payment {appName} has ever received, and thousands of new students log in. Within a month, a counselor brings up something a student only ever typed to the app. Word spreads about what that means. Some students stop asking the app anything personal. Others stop using it.",
+          "meterChanges": { "money": 25, "trust": -20, "society": -10, "morale": -5, "users": 5000 },
+          "setFlags": ["board_deal", "chats_shared"],
+          "headlineTemplate": "h_q5_accept"
         },
         {
-          "id": "license",
-          "label": "PLACEHOLDER Choice B: Pay artists to license their work",
-          "consequence": "PLACEHOLDER consequence B. It costs money, but artists start recommending {appName}.",
-          "meterChanges": { "money": -10, "trust": 5, "society": 5, "morale": 5 },
-          "setFlags": ["licensed_data"],
-          "headlineTemplate": "PLACEHOLDER_praise"
+          "id": "refuse",
+          "strategy": "ethical",
+          "label": "Refuse the deal",
+          "consequence": "You tell the board that students' chats aren't for sale, and you post your reasons publicly. The district signs with another app that agreed to share everything, which stings. But students who hear about it start recommending {appName} to friends, and some of them say it's the only app they trust.",
+          "meterChanges": { "money": 0, "trust": 20, "society": 0, "morale": 0, "users": 300 },
+          "setFlags": ["refused_board"],
+          "headlineTemplate": "h_q5_refuse"
         },
         {
-          "id": "wait",
-          "label": "PLACEHOLDER Choice C: Delay the feature",
-          "consequence": "PLACEHOLDER consequence C. Nothing breaks, but the team is bored.",
-          "meterChanges": { "morale": -5, "users": -100 },
-          "headlineTemplate": "PLACEHOLDER_neutral"
-        },
-        {
-          "id": "partner",
-          "label": "PLACEHOLDER Choice D (unlocked): Only visible when the flag licensed_data is set",
-          "requires": { "all": ["licensed_data"] },
-          "consequence": "PLACEHOLDER consequence D. This choice is hidden unless its requires condition is true.",
-          "meterChanges": { "trust": 10 },
-          "clearFlags": ["licensed_data"],
-          "setFlags": ["art_partnership"],
-          "headlineTemplate": "PLACEHOLDER_praise"
+          "id": "anonymized",
+          "_comment": "Looks safe now. The catch lands in the ending: 'anonymized' chats can be traced back to students.",
+          "strategy": "middle",
+          "label": "Accept, but share only anonymized data",
+          "consequence": "You negotiate: the board gets chat data with names removed. The deal goes through at a lower price, and thousands of students join. Your privacy page says \"anonymized\" in bold. Your data lead isn't so sure, because the chats are full of teacher names, class periods and inside jokes.",
+          "meterChanges": { "money": 5, "trust": -5, "society": -3, "morale": 0, "users": 5000 },
+          "setFlags": ["board_deal", "anonymized_chats"],
+          "headlineTemplate": "h_q5_anon"
         }
       ],
       "conceptNote": {
-        "term": "PLACEHOLDER: Training data",
-        "text": "PLACEHOLDER concept note shown in the Decision Recap, e.g. what training data is and why its source matters."
+        "term": "Privacy & re-identification",
+        "text": "Removing names doesn't always make data anonymous: details like a class schedule, a teacher's name or a writing style can point back to one person. Student records also get extra legal protection in many places."
+      }
+    },
+    {
+      "id": "q6_tutors",
+      "quarter": 6,
+      "unit": "unit6",
+      "icon": "team",
+      "imageAlt": "Three people beside a robot at a whiteboard",
+      "title": "Three tutors",
+      "situation": "{appName} still has three human tutors who run live help sessions. They're a big reason students learned to write good prompts: be specific, give context, check the answer. Now your team wants to replace them with an AI tutor to save money before the next funding round. The AI tutor is awake at 3 a.m. and never gets tired. It has also never noticed a student who is about to give up.",
+      "choices": [
+        {
+          "id": "replace",
+          "strategy": "greedy",
+          "label": "Replace the tutors with AI",
+          "consequence": "The AI tutor launches, costs drop, and investors love the new numbers. The tutors pack up their headsets. Within weeks, students' prompts get vaguer and their complaints get louder. The rest of your team starts quietly wondering whose job is next.",
+          "meterChanges": { "money": 20, "trust": -5, "society": -5, "morale": -20, "users": 300 },
+          "setFlags": ["replaced_tutors"],
+          "headlineTemplate": "h_q6_replace"
+        },
+        {
+          "id": "keep",
+          "strategy": "ethical",
+          "label": "Keep all three tutors",
+          "consequence": "You keep the tutors and cut costs somewhere else. Your next funding pitch is harder, because investors wanted to see you trim people. But the tutors run a prompt-writing workshop that fills up in an hour, and the whole team notices that you didn't take the easy cut.",
+          "meterChanges": { "money": -5, "trust": 5, "society": 5, "morale": 15, "users": 100 },
+          "setFlags": ["kept_tutors"],
+          "headlineTemplate": "h_q6_keep"
+        },
+        {
+          "id": "part_time",
+          "strategy": "middle",
+          "label": "Tutors train the AI and stay part-time",
+          "consequence": "The tutors cut their hours and spend some of them teaching the AI tutor how they explain things. The AI gets noticeably better at coaching prompts. The tutors like still being part of {appName}, but part-time pay is part-time pay, and one of them starts job hunting.",
+          "meterChanges": { "money": 5, "trust": 0, "society": 0, "morale": -5, "users": 200 },
+          "setFlags": ["tutors_part_time"],
+          "headlineTemplate": "h_q6_parttime"
+        }
+      ],
+      "conceptNote": {
+        "term": "Human in the loop",
+        "text": "\"Human in the loop\" means people stay involved to guide and check an AI's work. Good tutors notice confusion and teach skills like writing clear prompts, which helps students use AI well instead of just using it more."
       }
     }
   ]

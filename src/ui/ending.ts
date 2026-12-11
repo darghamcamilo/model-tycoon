@@ -3,7 +3,7 @@ import { button, focusHeading, h, icon, paras, safeColor } from './dom.ts';
 import { founderArt } from './art.ts';
 import { conceptBox } from './game.ts';
 import { getEnding, newGame, resolveEnding } from '../engine.ts';
-import { fill, formatNumber, paragraphs } from '../text.ts';
+import { fill, formatNumber, paragraphs, startupName } from '../text.ts';
 import { openSettings } from './screens.ts';
 import { METER_KEYS } from '../types.ts';
 import type { Deltas, RecapEntry } from '../types.ts';
@@ -20,8 +20,7 @@ function header(): HTMLElement {
 }
 
 function playAgain(): void {
-  const name = ctx.state?.founderName ?? '';
-  ctx.state = newGame(ctx.content, name);
+  ctx.state = newGame(ctx.content, ctx.state?.founderName ?? '', ctx.state?.startupName ?? '');
   saveGame();
   navigate('game');
 }
@@ -57,7 +56,7 @@ function renderEnding(root: HTMLElement): void {
     'section',
     { class: `cover tone-${tone}`, style: { '--tone': safeColor(color) }, attrs: { 'aria-label': 'Magazine cover' } },
     h('div', { class: 'cover-masthead', text: tf(e.magazine ?? content.endings.magazine) }),
-    h('div', { class: 'cover-issue' }, h('span', { text: e.issue ? tf(e.issue) : '' }), h('span', { text: cfg.appName })),
+    h('div', { class: 'cover-issue' }, h('span', { text: e.issue ? tf(e.issue) : '' }), h('span', { text: startupName(content, st) })),
     artDiv,
     h('div', { class: 'cover-text' },
       h('h1', { class: 'cover-headline', text: tf(e.coverHeadline) }),

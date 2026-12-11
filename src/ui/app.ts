@@ -2,7 +2,7 @@
 import type { Content, GameState } from '../types.ts';
 import type { Issue } from '../validate.ts';
 import { load, remove, save } from '../storage.ts';
-import { isUsableSave } from '../engine.ts';
+import { isUsableSave, upgradeSave } from '../engine.ts';
 
 export type Screen = 'title' | 'howto' | 'credits' | 'setup' | 'game' | 'ending' | 'recap';
 
@@ -49,7 +49,7 @@ export function saveGame(): void {
 
 export function loadSavedGame(): GameState | null {
   const raw = load<unknown>('game');
-  return isUsableSave(raw, ctx.content) ? raw : null;
+  return isUsableSave(raw, ctx.content) ? upgradeSave(raw) : null;
 }
 
 export function hasSavedGame(): boolean {

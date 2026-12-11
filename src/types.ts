@@ -20,6 +20,10 @@ export interface ConceptNote {
 
 export type MeterChanges = Partial<Record<MeterKey | 'users', number>>;
 
+/** Which play style a choice represents. Only the balance simulator reads it. */
+export type StrategyTag = 'greedy' | 'ethical' | 'middle';
+export const STRATEGY_TAGS: StrategyTag[] = ['greedy', 'ethical', 'middle'];
+
 export interface Choice {
   id?: string;
   label: string;
@@ -30,6 +34,7 @@ export interface Choice {
   clearFlags?: string[];
   headlineTemplate?: string;
   conceptNote?: ConceptNote | string;
+  strategy?: StrategyTag;
 }
 
 export interface Variant {
@@ -104,6 +109,8 @@ export interface Config {
   usersLabel: string;
   userGrowth?: { basePercent?: number; percentPerTrustPoint?: number };
   maxMeterEndsGame: boolean;
+  /** Random wobble added to each meter change (0 = off). 2 means up to 2 points either way. */
+  meterVariance?: number;
   showConceptAfterEachChoice?: boolean;
   units: Unit[];
   howToPlay: string[];
@@ -134,6 +141,8 @@ export interface EndingTrigger {
 
 export interface EndingVariant {
   when: Condition;
+  /** Overrides the ending's tone, e.g. a softer "mixed" version of a "bad" ending. */
+  tone?: 'good' | 'mixed' | 'bad';
   coverHeadline?: string;
   coverSubhead?: string;
   coverLines?: string[];
@@ -219,10 +228,21 @@ export interface QuarterReport {
 
 export type Phase = 'quarterStart' | 'card' | 'consequence' | 'ended';
 
+/** The meters and users at one moment, for the dashboard trend lines. */
+export interface Snapshot {
+  /** start: a new game. choice: after any choice. growth: users grew at the start of a quarter. */
+  kind: 'start' | 'choice' | 'growth';
+  quarter: number;
+  meters: Meters;
+  users: number;
+}
+
 export interface GameState {
   version: 1;
   contentHash: string;
   founderName: string;
+  /** The startup name the player typed. Empty means config.json's appName. */
+  startupName: string;
   quarter: number;
   phase: Phase;
   meters: Meters;
@@ -244,4 +264,6 @@ export interface GameState {
   recap: RecapEntry[];
   headlinesShown: string[];
   ending: { id: string; triggerMeter?: MeterKey; triggerValue?: number } | null;
+  /** Oldest first: the start, then every choice and every quarter's user growth. */
+  history: Snapshot[];
 }
