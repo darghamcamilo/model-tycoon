@@ -25,6 +25,16 @@ export function formatNumber(n: number): string {
   return Math.round(n).toLocaleString('en-US');
 }
 
+/** The startup's name: the one the player typed, or config.json's appName. */
+export function startupName(content: Content, state: GameState | null | undefined): string {
+  return state?.startupName || content.config.appName;
+}
+
+/** The founder's name: the one the player typed, or the default, whose {appName} becomes the startup's name. */
+export function founderName(content: Content, state: GameState | null | undefined): string {
+  return state?.founderName || content.config.defaultFounderName.replace(/\{appName\}/g, () => startupName(content, state));
+}
+
 function describeFlag(content: Content, flag: string): string {
   return content.headlines.flagDescriptions[flag] ?? flag.replace(/_/g, ' ');
 }
@@ -42,9 +52,9 @@ export function fill(text: string, ctx: FillContext): string {
   return text.replace(/\{([a-zA-Z_]+)(?::([a-zA-Z0-9_\-]+))?\}/g, (match, key: string, arg?: string) => {
     switch (key) {
       case 'appName':
-        return content.config.appName;
+        return startupName(content, state);
       case 'founderName':
-        return state.founderName || content.config.defaultFounderName;
+        return founderName(content, state);
       case 'users':
         return formatNumber(state.users);
       case 'quarter':

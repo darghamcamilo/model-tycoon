@@ -7,7 +7,7 @@
       "body": [
         "Student designer: ______",
         "Class and school year: ______",
-        "Every person, school, company, app and magazine in the story is made up. Cramwell and QUARTERLINE are invented names."
+        "Every person, school, company, app and magazine in the story is made up. Cramwell (the startup's default name, which players can change) and QUARTERLINE are invented names."
       ]
     },
     {
@@ -25,7 +25,7 @@
     {
       "heading": "AI disclosure",
       "body": [
-        "Claude (an AI model made by Anthropic), used through Claude Code: built the game engine, chose every scenario option from the project's option menu after the student asked it to pick all of them, wrote all event, consequence, headline, ending and concept note text, ran the balance simulations and wrote the tests.",
+        "Claude (an AI model made by Anthropic), used through Claude Code: built the game engine, chose every scenario option from the project's option menu after the student asked it to pick all of them, wrote all event, consequence, headline, ending and concept note text, ran the balance simulations and wrote the tests. At the student's request, it also added the startup name box and the trend charts on the dashboard, and chose how they work.",
         "Other AI tools: ______ (name each tool and what it did)",
         "What the student checked, changed or rewrote: ______"
       ]
@@ -34,7 +34,7 @@
       "heading": "Privacy",
       "body": [
         "This game has no accounts, no analytics, no ads and no cookies. It does not send anything over the internet.",
-        "Your progress and settings are saved only in this browser on this device. Starting a new game or clearing browser data deletes them."
+        "Your progress, the names you type and your settings are saved only in this browser on this device. Starting a new game or clearing browser data deletes them."
       ]
     },
     {

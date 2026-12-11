@@ -14,20 +14,30 @@ import {
   nextCard,
   visibleChoiceIndices,
 } from '../engine.ts';
-import { fill, formatNumber, paragraphs } from '../text.ts';
+import { fill, formatNumber, paragraphs, startupName } from '../text.ts';
 import { settings } from '../settings.ts';
 import type { Choice, Deltas, GameState, MeterKey, RecapEntry } from '../types.ts';
 import { METER_KEYS } from '../types.ts';
 
+interface Spark {
+  box: HTMLElement;
+  line: SVGPolylineElement;
+  area: SVGPathElement;
+  dot: HTMLElement;
+  /** Screen-reader copy of the trend, since the chart itself is hidden from them. */
+  text: HTMLElement;
+  points: number;
+}
 interface MeterEls {
   card: HTMLElement;
   value: HTMLElement;
   fill: HTMLElement;
   bar: HTMLElement;
   delta: HTMLElement;
+  spark: Spark;
 }
 let meterEls: Record<MeterKey, MeterEls>;
-let usersEls: { value: HTMLElement; delta: HTMLElement };
+let usersEls: { value: HTMLElement; delta: HTMLElement; spark: Spark };
 let stage: HTMLElement;
 let feedList: HTMLElement;
 let feedCount: HTMLElement;
@@ -67,6 +77,74 @@ function setDelta(el: HTMLElement, value: number | undefined, format: (n: number
   el.classList.add(value > 0 ? 'up' : 'down', 'pop');
 }
 
+// ---------- trend lines (sparklines) ----------
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const VB_H = 40; // viewBox is 100 wide, 40 tall; the chart stretches to fit its box
+const PAD = 3;
+
+function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
+}
+
+/** y position in the viewBox for a value between 0 and max. */
+function yFor(v: number, max: number): number {
+  return PAD + (1 - Math.max(0, Math.min(max, v)) / max) * (VB_H - 2 * PAD);
+}
+
+/** A meter's chart has a fixed 0-100 scale with the same danger zones as the bar; the users chart scales to fit. */
+function buildSpark(kind: 'meter' | 'users'): Spark {
+  const chart = svg('svg', { viewBox: `0 0 100 ${VB_H}`, preserveAspectRatio: 'none', focusable: 'false' });
+  if (kind === 'meter') {
+    const low = yFor(15, 100);
+    chart.append(svg('rect', { class: 'spark-zone', x: 0, y: low, width: 100, height: VB_H - low }));
+    if (C().config.maxMeterEndsGame) chart.append(svg('rect', { class: 'spark-zone', x: 0, y: 0, width: 100, height: yFor(85, 100) }));
+  }
+  const area = svg('path', { class: 'spark-area', d: '' });
+  const line = svg('polyline', { class: 'spark-line', points: '' });
+  chart.append(area, line);
+  const dot = h('span', { class: 'spark-dot' });
+  const box = h('span', { class: 'spark', attrs: { 'aria-hidden': 'true' } }, chart, dot);
+  return { box, line, area, dot, text: h('span', { class: 'sr-only' }), points: 0 };
+}
+
+function drawSpark(sp: Spark, values: number[], max: number, describe: string): void {
+  const vals = values.length === 1 ? [values[0], values[0]] : values; // one point: a flat line for "no change yet"
+  const pts = vals.map((v, i) => [(i / (vals.length - 1)) * 100, yFor(v, max)]);
+  const coords = pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`);
+  sp.line.setAttribute('points', coords.join(' '));
+  sp.area.setAttribute('d', `M0,${VB_H} L${coords.join(' L')} L100,${VB_H} Z`);
+  const [lx, ly] = pts[pts.length - 1];
+  sp.dot.style.left = `${lx}%`;
+  sp.dot.style.top = `${(ly / VB_H) * 100}%`;
+  if (values.length > sp.points && sp.points > 0) {
+    sp.dot.classList.remove('pop');
+    void sp.dot.offsetWidth; // restart the CSS animation
+    sp.dot.classList.add('pop');
+  }
+  sp.points = values.length;
+  sp.text.textContent = describe;
+}
+
+/** Oldest first. Meters skip growth snapshots (only users change then). The live value is added if it moved since. */
+function series(pick: (s: GameState['history'][number]) => number, live: number, skipGrowth: boolean): number[] {
+  const hist = (S().history ?? []).filter((x) => !(skipGrowth && x.kind === 'growth')).map(pick);
+  if (hist.length === 0 || hist[hist.length - 1] !== live) hist.push(live);
+  return hist;
+}
+
+function updateSparks(): void {
+  const st = S();
+  const cfg = C().config;
+  for (const k of METER_KEYS) {
+    const vals = series((x) => x.meters[k], st.meters[k], true);
+    drawSpark(meterEls[k].spark, vals, 100, `${cfg.meters[k].label} so far: ${vals.join(', ')}.`);
+  }
+  const users = series((x) => x.users, st.users, false);
+  drawSpark(usersEls.spark, users, Math.max(1, ...users) * 1.15, `${cfg.usersLabel} so far: ${users.map(formatNumber).join(', ')}.`);
+}
+
 function isDanger(v: number): boolean {
   return v <= 15 || (C().config.maxMeterEndsGame && v >= 85);
 }
@@ -87,6 +165,7 @@ function updateDashboard(deltas?: Deltas): void {
   animateNumber(usersEls.value, shown.users, st.users, (n) => formatNumber(n));
   setDelta(usersEls.delta, deltas?.users, formatNumber);
   shown.users = st.users;
+  updateSparks();
 }
 
 function describeDeltas(d: Deltas): string {
@@ -122,24 +201,28 @@ function buildDashboard(): HTMLElement {
       },
       fillEl,
     );
+    const spark = buildSpark('meter');
     const card = h(
       'div',
       { class: `meter m-${k}`, attrs: { title: m.description ?? m.label } },
       h('div', { class: 'meter-top' }, icon(m.icon ?? 'sparkle'), h('span', { class: 'meter-label', text: m.label })),
-      h('div', { class: 'meter-mid' }, value, delta),
+      h('div', { class: 'meter-mid' }, value, delta, spark.box),
       bar,
+      spark.text,
     );
-    meterEls[k] = { card, value, fill: fillEl, bar, delta };
+    meterEls[k] = { card, value, fill: fillEl, bar, delta, spark };
     return card;
   });
   const uValue = h('span', { class: 'meter-value', text: '0' });
   const uDelta = h('span', { class: 'delta', attrs: { 'aria-hidden': 'true' } });
-  usersEls = { value: uValue, delta: uDelta };
+  const uSpark = buildSpark('users');
+  usersEls = { value: uValue, delta: uDelta, spark: uSpark };
   const users = h(
     'div',
     { class: 'meter users-card' },
     h('div', { class: 'meter-top' }, icon('users'), h('span', { class: 'meter-label', text: cfg.usersLabel })),
-    h('div', { class: 'meter-mid' }, uValue, uDelta),
+    h('div', { class: 'meter-mid' }, uValue, uDelta, uSpark.box),
+    uSpark.text,
   );
   shown = { meters: { money: 0, trust: 0, society: 0, morale: 0 }, users: 0 };
   return h('section', { class: 'dashboard', attrs: { 'aria-label': 'Dashboard' } }, cards, users);
@@ -526,7 +609,7 @@ function renderGame(root: HTMLElement): void {
   const cfg = C().config;
   const restart = () =>
     confirmDialog('Restart the game?', 'Your current progress will be lost.', 'Restart', () => {
-      ctx.state = newGame(C(), st.founderName);
+      ctx.state = newGame(C(), st.founderName, st.startupName);
       saveGame();
       navigate('game');
     });
@@ -544,7 +627,7 @@ function renderGame(root: HTMLElement): void {
           h('span', { class: 'logo-mark' }, icon('chart')),
           h('span', { class: 'logo-text', text: cfg.gameTitle }),
         ),
-        h('span', { class: 'chip app-name', text: cfg.appName }),
+        h('span', { class: 'chip app-name', text: startupName(C(), st) }),
         buildProgress(),
         h(
           'div',

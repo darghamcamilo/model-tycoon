@@ -3,7 +3,7 @@
   "appName": "Cramwell",
   "gameTitle": "Model Tycoon",
   "tagline": "Build an AI study app. Make the calls. Live with the headlines.",
-  "defaultFounderName": "Cramwell's founder",
+  "defaultFounderName": "{appName}'s founder",
   "totalQuarters": 6,
   "startingMeters": { "money": 50, "trust": 50, "society": 50, "morale": 50 },
   "startingUsers": 1200,

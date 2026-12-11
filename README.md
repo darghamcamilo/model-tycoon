@@ -128,6 +128,10 @@ and a description of `essay_writer` to `headlines.json` → `flagDescriptions`.
 
 There are 3 final covers. The only win is **"The Founder Who Said No at the Right Times"**: refuse the face swap and the chat deal and keep every meter healthy. Each meter also has a cover for hitting 0 and for hitting 100.
 
+**Your startup, your name.** On the New game screen players can type a startup name (up to 24 characters) and a founder name (up to 40). Leave the startup name blank to keep "Cramwell". The name shows up everywhere the story says `{appName}`: the top bar, the cards, the headlines and the magazine cover. Play again and Restart keep both names.
+
+**Trend charts.** Next to each dashboard number is a small line chart of that number so far, with a point for the start and for every decision. The four meters use the real 0-100 scale with the danger zones (15 or less, 85 or more) shaded, like the bars. So early on, when meters have only moved a few points, the lines look calm. The Users chart scales to fit, because users can go from 1,200 to over 11,000. Screen readers hear the same history as a list, for example "Money so far: 50, 40, 52."
+
 ## Balance
 
 `npm run balance` plays 10,000 games for each strategy: always greedy, always ethical, always middle, random, mixed (a random strategy each turn) and thoughtful (avoids the edges of every meter). It checks these targets:
@@ -139,6 +143,20 @@ There are 3 final covers. The only win is **"The Founder Who Said No at the Righ
 - Every choice is clearly risky (its biggest move is 15-25) or safe (every move is 5 or less).
 
 With randomness off (`meterVariance` 0), it also plays every possible path through the game, so it can prove which covers can happen at all. The latest results are in **[BALANCE.md](BALANCE.md)**.
+
+### Browser test record (11 Dec 2026)
+
+Checked again in Chromium after adding startup names and trend charts. As before, this is a one-off check, not part of `npm test`.
+
+- Played a real path to all 17 covers again: every headline and tone still matched, and the console showed 0 errors.
+- Played the winning path as a startup named "Brightside" with a founder named "Riley". The typed name showed on every screen and "Cramwell" never did. Every chart matched the saved game point by point, a reload brought the same charts back, the title screen named the saved startup, and Play again and Restart kept both names. Typing 30 characters left 24 in the box.
+- Checked every screen at the five screen setups from 10 Dec, plus a 320x640 phone with extra-large text, twice: once with blank names and once with the longest names allowed (a 24-letter startup name with no spaces, and a 40-character founder name). This time the check also covered the title screen with a saved game, text that runs past the edge of its own box, and words split across two lines. Both runs: 0 problems (192 and 198 screens).
+- Measured the biggest numbers the game can show (Users can reach 11,461; meters reach 100) in the dashboard and the Final dashboard at all six setups. All fit.
+
+Fixed along the way:
+
+- **Long names.** A long name with no spaces made the news feed scroll sideways on a projector with big text, pushed choice buttons off a phone screen, ran out of the magazine cover's issue line, and pushed the title screen off the side of a 320px phone. Text now wraps in those places instead.
+- **Big text sizes (this was already wrong before names).** With large or extra-large text, the numbers and labels in the Final dashboard ran out of their boxes, and the masthead QUARTERLINE split in two ("QUARTERLI / NE"). The boxes now grow with the text size, and the masthead shrinks to fit the cover.
 
 ### Browser test record (10 Dec 2026)
 
@@ -205,7 +223,7 @@ Run `npm run build` and upload the contents of `dist/`.
 ## Privacy and accessibility
 
 - The game makes no network requests except loading its own files. No accounts, analytics, ads, cookies or fonts from other sites.
-- The founder name is optional, stays in the browser, and can be deleted in **Settings → Delete saved game**.
+- The startup and founder names are optional, stay in the browser, and can be deleted in **Settings → Delete saved game**.
 - If the browser blocks storage (some school setups do), the game still runs; it just cannot save.
 - Settings: three text sizes, reduced motion (on automatically if the device asks for it), extra high contrast.
 - All buttons work with Tab, Enter and Space. On event cards, keys **1-4** pick a choice and **Enter** locks it in.

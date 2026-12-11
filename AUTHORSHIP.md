@@ -43,6 +43,21 @@ None of these were on the menu. All are AI-chosen.
 - **The Credits screen**, except the blanks the student still has to fill in.
 - **No names.** No person, school, district or company in the story has a name. They are called "a sophomore", "the principal", "a big art-sharing site" and so on.
 
+## Changes the student asked for
+
+After playing the game, the student asked:
+
+> "Can you make it so you can choose the name of the startup, and instead of the numbers on the top like that you can put some chart type next to them" (11 December 2026)
+
+The two features were the student's idea. The AI decided how they work:
+
+| Change | What the AI decided, and why | Who chose |
+| --- | --- | --- |
+| Naming the startup | An optional "Startup name" box on the New game screen, above the founder name. Up to 24 characters, so it fits the top bar and the magazine cover. Left blank, the startup is still "Cramwell". Curly braces and invisible control characters are removed, so a typed name can't look like a placeholder. The default founder name became "{appName}'s founder", so it follows the typed name. Play again and Restart keep both names. | Idea: **Student**. Details: AI-chosen |
+| Charts next to the numbers | A sparkline (a tiny line chart with no axes) next to each of the five dashboard numbers. The AI read "next to them" as keeping the numbers, so the numbers and the bars stay: the game's rules depend on exact values (a meter at 0 or 100 ends it), and the bars show the danger zones. The charts add the direction of travel. A point is added at the start and after every decision; the Users chart also gets a point when users grow at the start of each quarter. Meter charts use the fixed 0-100 scale with the danger zones shaded, so small moves look small. The Users chart scales to fit. | Idea: **Student**. Details: AI-chosen |
+
+While testing these, the AI also fixed text that ran out of its box with very long names or very big text sizes, including two problems that were already there before (listed in the README's browser test record for 11 Dec 2026).
+
 ## If you change something
 
 Edit the row for that slot: put your choice in "Picked", your reason in "Rejected, and why", and change "Who chose" to "Student". If you rewrite text the AI wrote, say so in the "What the AI expanded" column, and update the AI disclosure in `public/data/credits.json`.

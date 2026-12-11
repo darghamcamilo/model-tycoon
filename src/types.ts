@@ -228,10 +228,21 @@ export interface QuarterReport {
 
 export type Phase = 'quarterStart' | 'card' | 'consequence' | 'ended';
 
+/** The meters and users at one moment, for the dashboard trend lines. */
+export interface Snapshot {
+  /** start: a new game. choice: after any choice. growth: users grew at the start of a quarter. */
+  kind: 'start' | 'choice' | 'growth';
+  quarter: number;
+  meters: Meters;
+  users: number;
+}
+
 export interface GameState {
   version: 1;
   contentHash: string;
   founderName: string;
+  /** The startup name the player typed. Empty means config.json's appName. */
+  startupName: string;
   quarter: number;
   phase: Phase;
   meters: Meters;
@@ -253,4 +264,6 @@ export interface GameState {
   recap: RecapEntry[];
   headlinesShown: string[];
   ending: { id: string; triggerMeter?: MeterKey; triggerValue?: number } | null;
+  /** Oldest first: the start, then every choice and every quarter's user growth. */
+  history: Snapshot[];
 }

@@ -92,8 +92,8 @@ Can be used in any text: titles, situations, consequences, headlines, endings, H
 
 | Placeholder | Becomes |
 | --- | --- |
-| `{appName}` | The app name from `config.json`. |
-| `{founderName}` | The name the player typed (or `defaultFounderName`). |
+| `{appName}` | The startup's name: the one the player typed, or `appName` from `config.json` if they left it blank. |
+| `{founderName}` | The founder name the player typed, or `defaultFounderName` if they left it blank. |
 | `{users}` | Current user count, e.g. `2,450`. |
 | `{quarter}` / `{totalQuarters}` | Current quarter number / 6. |
 | `{meter:trust}` | Current value of a meter (`money`, `trust`, `society`, `morale`). |
@@ -169,9 +169,9 @@ Tip: write one early ending for each of the 8 limits (4 meters × 0 and 100), e.
 
 | Field | What it does |
 | --- | --- |
-| `appName` | Your app's name, used everywhere through `{appName}`. |
+| `appName` | The startup's default name. Players can type their own on the New game screen, so story text must say `{appName}`, never the name itself. |
 | `gameTitle`, `tagline` | Title screen text. |
-| `defaultFounderName` | Used when the player leaves the name blank. |
+| `defaultFounderName` | Used when the player leaves the founder name blank. It may use `{appName}` and no other placeholder. Cramwell uses `"{appName}'s founder"`, so it follows the startup name. |
 | `totalQuarters` | Number of quarters (6). |
 | `startingMeters` | Start values, each between 1 and 99 (50 by default). |
 | `startingUsers` | Users at launch. |
@@ -195,6 +195,7 @@ Keep to these when you edit, so the game stays consistent:
 - **Everything is fictional.** No real people, schools, districts or companies. Prefer "a big art-sharing site" to a made-up name, and web-search any name you do invent.
 - **Nobody is the joke.** No headline or ending mocks students, teachers, artists, English learners, tutors or any other group.
 - **No em dashes.** Use a comma, a colon or a new sentence.
+- **Never type the startup's name.** Write `{appName}`, so the name the player picked shows up. `npm run validate` warns if any text types the default name.
 - **Numbers:** greedy and ethical choices are risky (their biggest move is 15-25); middle choices are safe (every move 5 or less). `npm run balance` checks this.
 - **Facts get listed.** Add any real-world claim to [VERIFY.md](VERIFY.md) with the type of source that can check it.
 

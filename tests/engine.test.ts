@@ -201,6 +201,25 @@ test('the validator reports a missing default ending as an error', () => {
   assert.ok(errors.some((e) => e.message.includes('isDefault')), JSON.stringify(errors));
 });
 
+test('the validator warns when text types the startup\'s default name instead of {appName}', () => {
+  const c = fixture();
+  c.events[0].situation = 'Q1 at TestApp.';
+  c.events[1].situation = 'TestApplication is a different word, so it is fine.';
+  const warnings = validateContent(raw(c)).filter((i) => i.message.includes('Write {appName} instead'));
+  assert.equal(warnings.length, 1, JSON.stringify(warnings));
+  assert.match(warnings[0].where, /"e1"/);
+});
+
+test('the validator warns when the default founder name uses a placeholder other than {appName}', () => {
+  const c = fixture();
+  c.config.defaultFounderName = "{appName}'s founder";
+  assert.deepEqual(validateContent(raw(c)).filter((i) => i.where === 'config.json'), []);
+  c.config.defaultFounderName = '{founderName} of {appName}';
+  const issues = validateContent(raw(c)).filter((i) => i.where === 'config.json');
+  assert.equal(issues.length, 1, JSON.stringify(issues));
+  assert.match(issues[0].message, /Take out \{founderName\}/);
+});
+
 test('conditions: all, any, none and meter ranges', () => {
   const m = { money: 50, trust: 20, society: 50, morale: 50 };
   const f = { a: 1, b: 2 };
@@ -447,6 +466,64 @@ test('placeholders fill in names, numbers, flags and meters', () => {
   const text = '{appName} {founderName} {users} {flag:flag_a} {meter:trust} Q{quarter} of {totalQuarters}';
   assert.equal(fill(text, { content: c, state: s }), 'TestApp Sam 12,345 choosing A 42 Q1 of 3');
   assert.equal(fill('{founderName}', { content: c, state: E.newGame(c, '') }), 'the founder');
+});
+
+// ---------- the names players type ----------
+
+test('typed names are tidied: single spaces, no braces or control characters, a length limit', () => {
+  assert.equal(E.cleanName('  Bright \t\n side  ', 24), 'Bright side');
+  assert.equal(E.cleanName('{appName} Co\u0007', 24), 'appName Co', 'braces would look like a placeholder');
+  assert.equal(E.cleanName('\u202eBackwards', 24), 'Backwards', 'no text-direction tricks');
+  assert.equal(E.cleanName('abcdefghij', 4), 'abcd');
+  assert.equal(E.cleanName('ab   cd', 3), 'ab', 'no space left over at the cut');
+  assert.equal(E.cleanName('\u{1F680}\u{1F680}\u{1F680}', 2), '\u{1F680}\u{1F680}', 'an emoji counts as one character');
+  assert.equal(E.cleanName(undefined as unknown as string, 5), '');
+});
+
+test('the startup name the player picks fills {appName}, and a blank one keeps the default', () => {
+  const c = fixture();
+  c.config.defaultFounderName = "{appName}'s founder";
+  const text = '{appName} by {founderName}';
+  assert.equal(fill(text, { content: c, state: E.newGame(c, '', '  Brightside ') }), "Brightside by Brightside's founder");
+  assert.equal(fill(text, { content: c, state: E.newGame(c, '', '   ') }), "TestApp by TestApp's founder");
+  assert.equal(fill(text, { content: c, state: E.newGame(c, 'Sam', 'Brightside') }), 'Brightside by Sam');
+  assert.equal(fill(text, { content: c, state: E.newGame(c, '', 'Cash$&Co') }), "Cash$&Co by Cash$&Co's founder", 'a $ in a name is just a $');
+  assert.equal(E.newGame(c, '', 'x'.repeat(40)).startupName.length, E.MAX_STARTUP_NAME);
+});
+
+test('a picked startup name shows up in the headlines', () => {
+  const c = fixture();
+  const s = E.newGame(c, '', 'Brightside');
+  pick(s, c, 'b');
+  assert.equal(s.feed.at(-1)?.text, 'Brightside praised for choosing B');
+});
+
+// ---------- dashboard history (the trend charts) ----------
+
+test('history records the start, every choice and each quarter\'s user growth', () => {
+  const { c, s } = start();
+  const startMeters = { money: 50, trust: 50, society: 50, morale: 50 };
+  assert.deepEqual(s.history, [{ kind: 'start', quarter: 1, meters: startMeters, users: 1000 }]);
+  pick(s, c, 'a');
+  assert.deepEqual(s.history.map((h) => h.kind), ['start', 'choice']);
+  assert.deepEqual(s.history[1], { kind: 'choice', quarter: 1, meters: { money: 60, trust: 45, society: 50, morale: 50 }, users: 1500 });
+  assert.deepEqual(s.history[0].meters, startMeters, 'each point is a copy, not the live meters');
+  E.continueGame(s, c);
+  assert.equal(s.quarter, 2);
+  assert.deepEqual(s.history.map((h) => h.kind), ['start', 'choice', 'growth']);
+  assert.deepEqual(s.history[2], { kind: 'growth', quarter: 2, meters: s.history[1].meters, users: 1590 }, '1,500 users grow 8% - 0.4 x 5 = 6%');
+});
+
+test('an older save with no startup name or history is upgraded when it loads', () => {
+  const { c, s } = start();
+  const old = JSON.parse(JSON.stringify(s));
+  delete old.startupName;
+  delete old.history;
+  assert.ok(E.isUsableSave(old, c));
+  const up = E.upgradeSave(old);
+  assert.equal(up.startupName, '');
+  assert.deepEqual(up.history.map((h) => h.kind), ['start']);
+  assert.equal(fill('{appName}', { content: c, state: up }), 'TestApp');
 });
 
 // ---------- randomness ----------

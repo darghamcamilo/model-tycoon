@@ -14,6 +14,7 @@ import type {
   Headline,
   MeterKey,
   RecapEntry,
+  Snapshot,
   Variant,
 } from './types.ts';
 import { METER_KEYS } from './types.ts';
@@ -22,12 +23,34 @@ export function clamp(n: number, min = 0, max = 100): number {
   return Math.max(min, Math.min(max, Math.round(n)));
 }
 
-export function newGame(content: Content, founderName: string): GameState {
+export const MAX_FOUNDER_NAME = 40;
+export const MAX_STARTUP_NAME = 24;
+
+/**
+ * Tidies a name the player typed: no curly braces (they would look like
+ * placeholders), no control or text-direction characters, single spaces,
+ * at most `max` characters.
+ */
+export function cleanName(raw: string, max: number): string {
+  const tidy = String(raw ?? '')
+    .replace(/\s/g, ' ')
+    .replace(/[{}\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/ {2,}/g, ' ')
+    .trim();
+  return Array.from(tidy).slice(0, max).join('').trim();
+}
+
+function snapshot(state: GameState, kind: Snapshot['kind']): Snapshot {
+  return { kind, quarter: state.quarter, meters: { ...state.meters }, users: state.users };
+}
+
+export function newGame(content: Content, founderName: string, startupName = ''): GameState {
   const c = content.config;
   const state: GameState = {
     version: 1,
     contentHash: content.hash,
-    founderName: founderName.trim().slice(0, 40),
+    founderName: cleanName(founderName, MAX_FOUNDER_NAME),
+    startupName: cleanName(startupName, MAX_STARTUP_NAME),
     quarter: 1,
     phase: 'quarterStart',
     meters: {
@@ -51,7 +74,9 @@ export function newGame(content: Content, founderName: string): GameState {
     recap: [],
     headlinesShown: [],
     ending: null,
+    history: [],
   };
+  state.history.push(snapshot(state, 'start'));
   beginQuarter(state, content, false);
   return state;
 }
@@ -63,6 +88,7 @@ export function beginQuarter(state: GameState, content: Content, applyGrowth = t
     const g = content.config.userGrowth ?? {};
     const pct = (g.basePercent ?? 0) + (state.meters.trust - 50) * (g.percentPerTrustPoint ?? 0);
     state.users = Math.max(0, Math.round(state.users * (1 + pct / 100)));
+    if (state.users !== usersBefore) state.history.push(snapshot(state, 'growth'));
   }
   state.report = { usersBefore, usersAfter: state.users };
   state.phase = 'quarterStart';
@@ -255,6 +281,7 @@ export function choose(state: GameState, content: Content, choiceIndex: number):
   title = fill(title, ctxBefore);
 
   const deltas = applyChanges(state, choice, content.config.meterVariance ?? 0);
+  state.history.push(snapshot(state, 'choice'));
   const recentFlags = choice.setFlags ?? [];
   const headline = makeHeadline(state, content, choice.headlineTemplate, recentFlags);
   const entry: RecapEntry = {
@@ -362,6 +389,14 @@ export function resolveEnding(ending: Ending, state: GameState): Ending {
 }
 
 /** Was the save made with the same content? Basic shape check too. */
+/** Fills in fields that saves from older versions of the game do not have. */
+export function upgradeSave(state: GameState): GameState {
+  if (typeof state.startupName !== 'string') state.startupName = '';
+  if (typeof state.founderName !== 'string') state.founderName = '';
+  if (!Array.isArray(state.history) || state.history.length === 0) state.history = [snapshot(state, 'start')];
+  return state;
+}
+
 export function isUsableSave(raw: unknown, content: Content): raw is GameState {
   if (!raw || typeof raw !== 'object') return false;
   const s = raw as Partial<GameState>;

@@ -60,6 +60,14 @@ export function validateContent(raw: RawContent): Issue[] {
   for (const k of ['appName', 'gameTitle', 'defaultFounderName', 'usersLabel']) {
     if (!isStr(config[k])) err('config.json', `"${k}" must be text.`);
   }
+  if (isStr(config.defaultFounderName)) {
+    const others = [...config.defaultFounderName.matchAll(/\{([a-zA-Z_]+)[^}]*\}/g)].map((m) => m[1]).filter((k) => k !== 'appName');
+    if (others.length) warn('config.json', `"defaultFounderName" can only use {appName}. Take out ${others.map((k) => `{${k}}`).join(' ')}.`);
+  }
+  // Players can rename the startup, so story text must say {appName}, never the default name itself.
+  const appLiteral = isStr(config.appName) ? config.appName.trim() : '';
+  const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const appLiteralRe = appLiteral.length >= 3 ? new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(appLiteral)}(?=$|[^\\p{L}\\p{N}])`, 'u') : null;
   const total = isNum(config.totalQuarters) ? config.totalQuarters : 6;
   if (!isNum(config.totalQuarters) || config.totalQuarters < 1) err('config.json', '"totalQuarters" must be a number (6).');
   const sm = isObj(config.startingMeters) ? config.startingMeters : {};
@@ -125,6 +133,8 @@ export function validateContent(raw: RawContent): Issue[] {
       err(where, `"${field}" must be text.`);
       return;
     }
+    if (appLiteralRe?.test(text))
+      warn(where, `"${field}" types the startup's default name "${appLiteral}". Write {appName} instead, so the name the player picks shows up.`);
     const re = /\{([a-zA-Z_]+)(?::([a-zA-Z0-9_\-]+))?\}/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(text))) {

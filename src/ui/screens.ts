@@ -1,7 +1,7 @@
 import { ctx, clearSavedGame, hasSavedGame, loadSavedGame, navigate, registerScreen, saveGame, setKeyHandler } from './app.ts';
 import { button, focusHeading, h, icon, paras } from './dom.ts';
-import { fill, paragraphs } from '../text.ts';
-import { newGame } from '../engine.ts';
+import { fill, paragraphs, startupName } from '../text.ts';
+import { cleanName, MAX_FOUNDER_NAME, MAX_STARTUP_NAME, newGame } from '../engine.ts';
 import { settings, updateSettings, type TextSize } from '../settings.ts';
 import { METER_KEYS } from '../types.ts';
 import type { GameState } from '../types.ts';
@@ -168,7 +168,7 @@ function renderTitle(root: HTMLElement): void {
         { class: 'title-inner' },
         h('h1', { class: 'title-logo' }, logo()),
         cfg.tagline && h('p', { class: 'tagline', text: cfg.tagline }),
-        h('p', { class: 'app-chip' }, 'Your startup: ', h('strong', { text: cfg.appName })),
+        h('p', { class: 'app-chip' }, 'Your startup: ', h('strong', { text: startupName(ctx.content, saved ?? ctx.state) })),
         menu,
         h('p', { class: 'privacy-note' }, icon('lock'), ' No accounts. No tracking. Progress saves on this device only.'),
       ),
@@ -237,29 +237,40 @@ function renderCredits(root: HTMLElement): void {
   focusHeading(root);
 }
 
-// ---------- Setup (founder name + intro) ----------
+// ---------- Setup (startup name + founder name) ----------
 
 function renderSetup(root: HTMLElement): void {
   const cfg = ctx.content.config;
-  const input = h('input', {
-    class: 'text-input',
-    attrs: {
-      id: 'founder-name',
-      type: 'text',
-      maxlength: 40,
-      autocomplete: 'off',
-      spellcheck: 'false',
-      placeholder: cfg.defaultFounderName,
-    },
-  });
+  const field = (id: string, maxlength: number, hintId: string) =>
+    h('input', {
+      class: 'text-input',
+      attrs: { id, type: 'text', maxlength, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': hintId },
+    });
+  const startupInput = field('startup-name', MAX_STARTUP_NAME, 'startup-hint');
+  const founderInput = field('founder-name', MAX_FOUNDER_NAME, 'founder-hint');
+  startupInput.placeholder = cfg.appName;
+  const founderHint = h('p', { class: 'muted small field-hint', attrs: { id: 'founder-hint' } });
+  const launchText = h('span');
+  // The founder's default name and the Launch button follow the startup name as it is typed.
+  const refresh = () => {
+    const name = cleanName(startupInput.value, MAX_STARTUP_NAME) || cfg.appName;
+    const defaultFounder = cfg.defaultFounderName.replace(/\{appName\}/g, () => name); // a function, so a $ in the name stays a $
+    founderInput.placeholder = defaultFounder;
+    founderHint.textContent = `Leave it blank to play as "${defaultFounder}". A nickname is fine.`;
+    launchText.textContent = `Launch ${name}`;
+  };
+  startupInput.addEventListener('input', refresh);
+  refresh();
   const start = () => {
-    ctx.state = newGame(ctx.content, input.value);
+    ctx.state = newGame(ctx.content, founderInput.value, startupInput.value);
     saveGame();
     navigate('game');
   };
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') start();
-  });
+  for (const input of [startupInput, founderInput]) {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') start();
+    });
+  }
   root.append(
     h(
       'main',
@@ -267,16 +278,20 @@ function renderSetup(root: HTMLElement): void {
       h('header', { class: 'page-head' }, logo(), topButtons()),
       h(
         'article',
-        { class: 'panel narrow' },
+        { class: 'panel narrow setup' },
         h('h1', { text: 'New game' }),
+        h('label', { class: 'field-label', attrs: { for: 'startup-name' }, text: 'Startup name (optional)' }),
+        startupInput,
+        h('p', { class: 'muted small field-hint', attrs: { id: 'startup-hint' }, text: `Leave it blank to keep "${cfg.appName}". Up to ${MAX_STARTUP_NAME} characters.` }),
         h('label', { class: 'field-label', attrs: { for: 'founder-name' }, text: 'Founder name (optional)' }),
-        input,
-        h('p', { class: 'muted small', text: `Leave it blank to play as "${cfg.defaultFounderName}". A nickname is fine. It stays on this device.` }),
+        founderInput,
+        founderHint,
+        h('p', { class: 'muted small', text: 'Both names stay on this device.' }),
         h(
           'div',
           { class: 'actions' },
           button('Back', () => navigate('title'), 'btn ghost'),
-          button([h('span', { text: `Launch ${cfg.appName}` }), icon('rocket')], start, 'btn primary'),
+          button([launchText, icon('rocket')], start, 'btn primary'),
         ),
       ),
     ),
